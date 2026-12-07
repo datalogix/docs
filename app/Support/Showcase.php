@@ -78,16 +78,25 @@ class Showcase
      */
     public static function components(): Collection
     {
-        return static::slugs()
-            ->map(fn (string $slug) => [
-                'slug' => $slug,
-                'label' => ComponentDocs::meta($slug)['title'] ?? Str::headline($slug),
-                'href' => '/components/'.$slug,
-                'category' => static::category($slug),
-                'description' => ComponentDocs::meta($slug)['summary'] ?? '',
-            ])
-            ->sortBy('label', SORT_NATURAL | SORT_FLAG_CASE)
-            ->values();
+        // Reads every doc, so it is kept until a page or a doc is added or removed (both folders'
+        // mtime) or the docs are downloaded again (a new folder), and read once per request.
+        return once(fn () => collect(ComponentDocs::remember(
+            'showcase:components',
+            collect([resource_path('views/pages'), dirname(ComponentDocs::path('_')), __FILE__])
+                ->map(fn (string $path) => file_exists($path) ? filemtime($path) : 0)
+                ->implode(':'),
+            fn () => static::slugs()
+                ->map(fn (string $slug) => [
+                    'slug' => $slug,
+                    'label' => ComponentDocs::meta($slug)['title'] ?? Str::headline($slug),
+                    'href' => '/components/'.$slug,
+                    'category' => static::category($slug),
+                    'description' => ComponentDocs::meta($slug)['summary'] ?? '',
+                ])
+                ->sortBy('label', SORT_NATURAL | SORT_FLAG_CASE)
+                ->values()
+                ->all(),
+        )));
     }
 
     /**

@@ -1,6 +1,8 @@
 <?php
 
 use App\Support\ComponentDocs;
+use App\Support\Showcase;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
 
 test('a related line with several links gives one card per link, sharing the text', function () {
@@ -135,4 +137,43 @@ test('no field of a doc example shares the state of the page examples', function
     }
 
     expect($clashes)->toBe([]);
+});
+
+test('a link to another doc points to its site page, and to the reference for its props or a tag', function (string $href, string $url) {
+    expect(ComponentDocs::url($href))->toBe($url);
+})->with([
+    'props' => ['button.md#props', '/components/button#reference'],
+    'a tag' => ['input.md#tkinputviewable', '/components/input#input-viewable'],
+    'the main tag' => ['input.md#tkinput', '/components/input#input'],
+    'a section' => ['upload.md#storing-and-pruning-uploads', '/components/upload#storing-and-pruning-uploads'],
+    'a guide' => ['shared-props.md#field-props', '/docs/shared-props#field-props'],
+    'github' => ['https://github.com/datalogix/tallkit/blob/main/docs/card.md', '/components/card'],
+    'not a doc' => ['https://laravel.com/docs', 'https://laravel.com/docs'],
+]);
+
+test('every link between the docs reaches a heading of its page', function () {
+    $missing = $pages = [];
+
+    foreach (Showcase::slugs()->merge(Showcase::guides()->pluck('slug'))->unique()->filter(ComponentDocs::exists(...)) as $slug) {
+        preg_match_all('/\]\(([\w-]+\.md#[\w-]+)\)/', File::get(ComponentDocs::path($slug)), $links);
+
+        foreach (array_unique($links[1]) as $href) {
+            [$path, $anchor] = explode('#', ComponentDocs::url($href));
+            $pages[$path] ??= $this->get($path)->getContent();
+
+            if (! str_contains($pages[$path], 'id="'.$anchor.'"')) {
+                $missing[] = "{$slug}: {$href}";
+            }
+        }
+    }
+
+    expect($missing)->toBe([]);
+});
+
+test('a parsed doc keeps one cache entry, replaced when the doc changes', function () {
+    ComponentDocs::remember('docs-test', 'v1', fn () => 'first');
+
+    expect(ComponentDocs::remember('docs-test', 'v1', fn () => 'again'))->toBe('first')
+        ->and(ComponentDocs::remember('docs-test', 'v2', fn () => 'second'))->toBe('second')
+        ->and(Cache::get('docs-test'))->toBe(['version' => 'v2', 'value' => 'second']);
 });

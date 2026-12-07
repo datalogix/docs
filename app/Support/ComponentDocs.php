@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use Closure;
 use DOMDocument;
 use DOMText;
 use Illuminate\Support\Facades\Blade;
@@ -87,12 +88,7 @@ class ComponentDocs
             return static::$cache[$slug] = null;
         }
 
-        $path = static::path($slug);
-
-        return static::$cache[$slug] = Cache::rememberForever(
-            'component-docs:'.static::version($slug),
-            fn () => static::parse($slug, File::get($path)),
-        );
+        return static::$cache[$slug] = static::remember('component-docs:'.$slug, static::version($slug), fn () => static::parse($slug, File::get(static::path($slug))));
     }
 
     /**
@@ -133,16 +129,33 @@ class ComponentDocs
             return null;
         }
 
-        return Cache::rememberForever('component-guide:'.static::version($slug), fn () => static::parseGuide(File::get(static::path($slug)), $slug));
+        return static::remember('component-guide:'.$slug, static::version($slug), fn () => static::parseGuide(File::get(static::path($slug)), $slug));
     }
 
     /**
-     * Part of the cache key of a parsed doc: changes with the doc, this class and the package's
-     * tk:code (which renders the code blocks), so a new TALLKit release or a change here parses again.
+     * The cached value of a key, computed again when its version changes. One entry per key, so
+     * the versions left behind by each deploy do not pile up in the cache.
+     */
+    public static function remember(string $key, string $version, Closure $callback): mixed
+    {
+        $cached = Cache::get($key);
+
+        if (is_array($cached) && ($cached['version'] ?? null) === $version) {
+            return $cached['value'];
+        }
+
+        Cache::forever($key, ['version' => $version, 'value' => $value = $callback()]);
+
+        return $value;
+    }
+
+    /**
+     * The version of a parsed doc: changes with the doc, this class and the package's tk:code
+     * (which renders the code blocks), so a new TALLKit release or a change here parses again.
      */
     protected static function version(string $slug): string
     {
-        return $slug.':'.File::lastModified(static::path($slug)).':'.filemtime(__FILE__).':'.filemtime(base_path('vendor/datalogix/tallkit/resources/views/code/code.blade.php'));
+        return File::lastModified(static::path($slug)).':'.filemtime(__FILE__).':'.filemtime(base_path('vendor/datalogix/tallkit/resources/views/code/code.blade.php'));
     }
 
     /**
@@ -558,16 +571,25 @@ class ComponentDocs
     }
 
     /**
-     * The site URL of a doc link (`button.md#props` → `/components/button#props`).
+     * The site URL of a doc link (`button.md#props` → `/components/button#reference`). The props
+     * table and a tag's section (`input.md#tkinputviewable`) live in the page's reference.
      */
     public static function url(string $href): string
     {
-        if (! preg_match('/([\w-]+)\.md(#.*)?$/', $href, $match)) {
+        if (! preg_match('/([\w-]+)\.md(?:#(.*))?$/', $href, $match)) {
             return $href;
         }
 
-        $base = Showcase::isGuide($match[1]) ? '/docs/' : '/components/';
+        [, $slug] = $match;
+        $anchor = $match[2] ?? '';
+        $tag = 'tk'.str_replace('-', '', $slug);
 
-        return $base.$match[1].($match[2] ?? '');
+        $anchor = match (true) {
+            $anchor === 'props' => 'reference',
+            str_starts_with($anchor, $tag) => rtrim($slug.'-'.Str::after($anchor, $tag), '-'),
+            default => $anchor,
+        };
+
+        return (Showcase::isGuide($slug) ? '/docs/' : '/components/').$slug.($anchor !== '' ? '#'.$anchor : '');
     }
 }

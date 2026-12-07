@@ -4,7 +4,7 @@ The documentation and showcase site of [TALLKit](https://github.com/datalogix/ta
 **[tallkit.on-forge.com](https://tallkit.on-forge.com/)**: the guides, one page per component with
 live examples and their code, and the Blaze benchmark.
 
-It is a Laravel 12 app (PHP 8.4, Livewire 4, Tailwind 4) that requires `datalogix/tallkit` `^1.0`
+It is a Laravel 12 app (PHP 8.4, Livewire 4, Tailwind 4) that requires `datalogix/tallkit` `^1.1`
 from Packagist. The guides, each component's examples (the Usage section, rendered live) and its
 reference are read from the package's `docs/`: those of its `main` branch where the component's
 code is the installed release's (the release's otherwise), downloaded into

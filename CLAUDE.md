@@ -3,7 +3,7 @@
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 The TALLKit site (https://tallkit.on-forge.com/) documents and showcases `datalogix/tallkit`. It is a
-Laravel 12 app (PHP 8.4, Livewire 4, Tailwind 4) that requires TALLKit `^1.0` from Packagist. The
+Laravel 12 app (PHP 8.4, Livewire 4, Tailwind 4) that requires TALLKit `^1.1` from Packagist. The
 package lives in its own repository (`datalogix/tallkit`) with its own `CLAUDE.md`: components
 and their docs are changed there, never here. The components come from the installed release
 (`vendor/datalogix/tallkit/`); the docs from the package's `main` branch where the component's
@@ -18,7 +18,7 @@ The site is where people decide to use TALLKit and learn how. Each change should
    (introduction, installation, scripts, configuration, colors, shared props, JavaScript, PHP, HTML)
    are in `Showcase::GUIDES`.
 2. **The examples are true.** Each example renders the real component and shows exactly the code
-   that produced it; a reader can copy it into a Laravel app with TALLKit `^1.0` and get the same result.
+   that produced it; a reader can copy it into a Laravel app with TALLKit `^1.1` and get the same result.
 3. **The docs are the source.** The examples of the Usage section, their text, the props, slots,
    events, prefixes and the guides come from the package's `docs/`, never retyped here. The site
    follows the docs of the package's `main` branch where the component's code is the installed
@@ -94,7 +94,10 @@ involved (`VISUAL_ONLY=<page>`), and save its baseline again once the change is 
 A release that only changes docs needs `composer update datalogix/tallkit` and nothing else: the
 parsed docs are cached per file version and parse again by themselves, and each live example is
 compiled again when its code changes. Run `npm run build` when the docs bring Tailwind classes no
-view uses yet (`resources/css/app.css` reads `vendor/datalogix/tallkit/docs/*.md`).
+view uses yet (`resources/css/app.css` reads `vendor/datalogix/tallkit/docs/*.md` and
+`storage/app/tallkit-docs/*.md`, so the deploy builds after `composer install`). The menu (titles and
+summaries of every doc) is cached until a page or a doc is added or removed, or the docs are
+downloaded again: `php artisan cache:clear` after editing a title in place.
 
 `php artisan tallkit:docs` downloads `main` from GitHub and writes into `TALLKIT_DOCS_PATH`
 (`storage/app/tallkit-docs` by default) the installed release's docs, each replaced by `main`'s when
@@ -104,8 +107,8 @@ not have yet stays out, and the doc of a changed component waits for the next re
 it after `install` and `update` (with `--soft`, which only warns when the download fails), so a docs
 fix goes live on the next deploy without a release (`--ref=<branch or tag>` takes another one). It
 never writes into another git repository, such as a TALLKit clone set in `TALLKIT_DOCS_PATH`. A
-change in shared code (`src/`, a JS mixin) is not compared, and the classes only written in those
-docs are not built; until the folder exists, the site reads the installed release's docs.
+change in shared code (`src/`, a JS mixin) is not compared. Until the folder exists, the site reads
+the installed release's docs.
 
 To see unreleased docs locally, set `TALLKIT_DOCS_PATH=../tallkit/docs` in `.env` (a clone of
 `datalogix/tallkit` next to this one, on the branch to preview): pages and guides read the docs from

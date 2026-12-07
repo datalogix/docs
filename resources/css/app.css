@@ -2,9 +2,9 @@
 @import '../../vendor/datalogix/tallkit/resources/css/tallkit.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-/* Classes written only in the docs' examples, which the pages render live */
+/* Classes written only in the docs' examples, which the pages render live (tallkit:docs runs before the build) */
 @source '../../vendor/datalogix/tallkit/docs/*.md';
-@source '../../storage/framework/views/*.php';
+@source '../../storage/app/tallkit-docs/*.md';
 @source '../**/*.blade.php';
 @source '../**/*.js';
 
