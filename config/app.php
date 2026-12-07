@@ -60,7 +60,8 @@ return [
     |--------------------------------------------------------------------------
     |
     | The folder the component pages and guides are read from, where
-    | `php artisan tallkit:docs` downloads the docs of `main`. While it does not
+    | `php artisan tallkit:docs` writes the docs of `main` (only where the
+    | component's code is the installed release's). While it does not
     | exist (or set empty), the docs of the installed release
     | (vendor/datalogix/tallkit/docs). A local clone (../tallkit/docs) shows docs
     | that are not released yet. Relative paths start at the site's root.

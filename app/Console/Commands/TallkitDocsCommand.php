@@ -11,7 +11,8 @@ use Throwable;
 
 /**
  * Downloads the docs of a TALLKit branch from GitHub into the folder the site reads
- * (TALLKIT_DOCS_PATH), so a docs fix goes live on the next deploy without a new release.
+ * (TALLKIT_DOCS_PATH), so a docs fix goes live on the next deploy without a new release,
+ * for the components whose code is the same as the installed release's.
  * Composer runs it with --soft after install and update: a failure then only warns, and the
  * site keeps the docs it had (or the installed release's).
  */
@@ -59,11 +60,27 @@ class TallkitDocsCommand extends Command
             // The archive holds one folder (tallkit-<ref>/) with the whole repository.
             (new PharData($work.'/docs.tar.gz'))->extractTo($work.'/extracted');
             $docs = File::glob($work.'/extracted/*/docs')[0] ?? null;
-            $count = $docs ? count(File::glob($docs.'/*.md')) : 0;
 
-            if ($count === 0) {
+            if (! $docs || ! File::glob($docs.'/*.md')) {
                 return $this->failWith("No docs found in the ref [{$ref}].");
             }
+
+            // The site renders the installed release, so it keeps the release's docs, each replaced by the
+            // ref's when that component's code is the same in both (a guide has none): a component the
+            // release does not have yet stays out, and a doc of changed code waits for the next release.
+            $installed = base_path('vendor/datalogix/tallkit');
+            $count = $fresh = 0;
+            File::ensureDirectoryExists($work.'/docs');
+
+            foreach (File::glob($installed.'/docs/*.md') as $file) {
+                $slug = basename($file, '.md');
+                $source = File::exists($docs.'/'.$slug.'.md') && $this->code(dirname($docs), $slug) === $this->code($installed, $slug) ? $docs : dirname($file);
+                File::copy($source.'/'.$slug.'.md', $work.'/docs/'.$slug.'.md');
+                $count++;
+                $fresh += $source === $docs ? 1 : 0;
+            }
+
+            $docs = $work.'/docs';
 
             // Swapped in place of the old folder at the end, so a page never reads half of them.
             File::deleteDirectory($target.'.old');
@@ -81,9 +98,27 @@ class TallkitDocsCommand extends Command
             File::deleteDirectory($work);
         }
 
-        $this->info("{$count} docs from [{$ref}] in {$folder}.");
+        $this->info("{$count} docs in {$folder}: {$fresh} from [{$ref}], the others from the installed release.");
 
         return self::SUCCESS;
+    }
+
+    /**
+     * The hash of each file of a component's code (its views and its script), by path.
+     *
+     * @return array<string, string>
+     */
+    protected function code(string $root, string $slug): array
+    {
+        $views = $root.'/resources/views/'.$slug;
+
+        return collect(File::isDirectory($views) ? File::allFiles($views) : [])
+            ->map->getPathname()
+            ->push($root.'/resources/js/components/'.$slug.'.js')
+            ->filter(fn (string $path) => File::isFile($path))
+            ->mapWithKeys(fn (string $path) => [Str::after($path, $root) => md5_file($path)])
+            ->sortKeys()
+            ->all();
     }
 
     /**

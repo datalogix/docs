@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 
 beforeEach(function () {
     $this->folder = storage_path('framework/testing/tallkit-docs');
@@ -34,22 +35,51 @@ function githubArchive(array $files): string
     return $body;
 }
 
-test('it downloads only the docs of the ref into the docs folder', function () {
+/**
+ * The code of an installed component (its views and script), by path in the repository.
+ *
+ * @return array<string, string>
+ */
+function installedCode(string $slug): array
+{
+    $root = base_path('vendor/datalogix/tallkit');
+    $script = $root.'/resources/js/components/'.$slug.'.js';
+
+    return collect(File::allFiles($root.'/resources/views/'.$slug))
+        ->map->getPathname()
+        ->when(File::isFile($script), fn ($paths) => $paths->push($script))
+        ->mapWithKeys(fn (string $path) => [ltrim(Str::after($path, $root), '/') => File::get($path)])
+        ->all();
+}
+
+test('it takes the doc of the ref only where the component code is the installed release\'s', function () {
+    $card = installedCode('card');
+    $card[array_key_first($card)] .= "\n{{-- changed --}}";
+
     Http::fake(['codeload.github.com/datalogix/tallkit/tar.gz/main' => Http::response(githubArchive([
-        'docs/button.md' => "# Button\n",
-        'docs/card.md' => "# Card\n",
-        'src/TALLKit.php' => '<?php',
+        'docs/button.md' => "# Button fixed\n",
+        'docs/card.md' => "# Card with a new prop\n",
+        'docs/php.md' => "# PHP fixed\n",
+        'docs/unreleased.md' => "# Unreleased\n",
+        ...installedCode('button'),
+        ...$card,
     ]))]);
 
     File::ensureDirectoryExists($this->folder);
     File::put($this->folder.'/removed.md', '# Removed');
 
+    $installed = File::glob(base_path('vendor/datalogix/tallkit/docs/*.md'));
+
     $this->artisan('tallkit:docs')
-        ->expectsOutputToContain('2 docs from [main]')
+        ->expectsOutputToContain(count($installed).' docs in '.$this->folder.': 2 from [main]')
         ->assertSuccessful();
 
-    expect(collect(File::files($this->folder))->map->getFilename()->sort()->values()->all())->toBe(['button.md', 'card.md'])
-        ->and(File::get($this->folder.'/button.md'))->toBe("# Button\n")
+    expect(count(File::files($this->folder)))->toBe(count($installed))
+        ->and(File::get($this->folder.'/button.md'))->toBe("# Button fixed\n")
+        ->and(File::get($this->folder.'/php.md'))->toBe("# PHP fixed\n")
+        ->and(File::get($this->folder.'/card.md'))->toBe(File::get(base_path('vendor/datalogix/tallkit/docs/card.md')))
+        ->and(File::exists($this->folder.'/unreleased.md'))->toBeFalse()
+        ->and(File::exists($this->folder.'/removed.md'))->toBeFalse()
         ->and(File::isDirectory($this->folder.'.old'))->toBeFalse();
 });
 

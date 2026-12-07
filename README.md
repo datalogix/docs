@@ -6,7 +6,8 @@ live examples and their code, and the Blaze benchmark.
 
 It is a Laravel 12 app (PHP 8.4, Livewire 4, Tailwind 4) that requires `datalogix/tallkit` `^1.0`
 from Packagist. The guides, each component's examples (the Usage section, rendered live) and its
-reference are read from the package's `docs/`: those of its `main` branch, downloaded into
+reference are read from the package's `docs/`: those of its `main` branch where the component's
+code is the installed release's (the release's otherwise), downloaded into
 `storage/app/tallkit-docs` on each `composer install`/`update` (the installed release's, in
 `vendor/datalogix/tallkit/docs/`, until then). Each component page adds only what a doc cannot show: the doc
 examples that need Livewire state, made to work, and extra examples (all the colors, sizes...).
@@ -49,9 +50,10 @@ composer test
 ```
 
 A docs change made in the package shows on the site after it is released and updated here, or on the
-next `php artisan tallkit:docs`: it downloads the docs of `main` from GitHub into
-`storage/app/tallkit-docs` (`TALLKIT_DOCS_PATH`), which the site reads once it exists. Composer runs
-it after `install` and `update`, so each deploy takes the docs of `main`.
+next `php artisan tallkit:docs`: it downloads `main` from GitHub and writes into
+`storage/app/tallkit-docs` (`TALLKIT_DOCS_PATH`), which the site reads once it exists, the docs of
+`main` whose component code is the installed release's, and the release's for the others. Composer
+runs it after `install` and `update`, so each deploy takes those docs.
 
 ## Structure
 
