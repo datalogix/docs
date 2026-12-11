@@ -189,5 +189,6 @@ package of the request's host (`Products::current()`). Tests run on TALLKit's ho
 
 ## Conventions
 
-- Commit messages in English, as a short natural description with no type prefix (no `feat:`, `fix:`, `docs:`...). Ex.: `Improvement home page`, `Update TALLKit to v1`.
+- Commits: Conventional Commits, in English. Ex.: `feat: add the Laravel Datatable docs`, `fix: keep the docs of a package without its archive`.
 - JS dependencies are installed with npm (`package-lock.json`).
+- Issues and pull requests: English
