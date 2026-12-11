@@ -10,7 +10,7 @@
     "license": "MIT",
     "require": {
         "php": "^8.4",
-        "datalogix/laravel-datatable": "^0.1",
+        "datalogix/laravel-datatable": "^1.0",
         "datalogix/laravel-utils": "^6.1",
         "datalogix/tallkit": "^1.2",
         "itsgoingd/clockwork": "^5.3",
@@ -87,17 +87,5 @@
         }
     },
     "minimum-stability": "dev",
-    "prefer-stable": true,
-    "repositories": [
-        {
-            "type": "path",
-            "url": "/Users/developer/code/laravel-datatable",
-            "options": {
-                "symlink": true,
-                "versions": {
-                    "datalogix/laravel-datatable": "0.1.0"
-                }
-            }
-        }
-    ]
+    "prefer-stable": true
 }
