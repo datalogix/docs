@@ -27,9 +27,9 @@ VISUAL_ONLY=button,modal node tests/visual/browser.mjs http://tallkit-site.test/
 VISUAL_FROM=modal node tests/visual/browser.mjs http://tallkit-site.test/ tests/visual/visual.mjs
 ```
 
-- Pages are the component pages, one per view in `resources/views/pages/` (at
+- Pages are the component pages, one per TALLKit doc with a `## Usage` (`Showcase::slugs()`, at
   `/components/<name>`; `VISUAL_ONLY` takes the names), plus `home` (`/`) and `index`
-  (`/components`). A new page there is picked up with no change here. Component pages are long
+  (`/components`). A new component doc is picked up with no change here. Component pages are long
   (the demo, the examples with their code, then the reference), so the full-height shots are tall.
 - Five shots per page, full height: `light`, `dark` (1280×900), `mobile-light`, `mobile-dark`
   (375×812) and `rtl` (light, 1280, `dir="rtl"` set on `<html>` after load). Dark mode comes from

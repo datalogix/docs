@@ -1,15 +1,21 @@
 {{--
     The docs frame: the menu (guides, layouts, components A-Z) on the left, the page in the middle
     with links to the previous and next pages, and the "On this page" index on the right.
+    `product` (a key of config/products.php, the request's host's by default): TALLKit's menu
+    (Showcase), or another package's, read from its docs/README.md.
 --}}
-@props(['title' => null, 'description' => null])
+@props(['title' => null, 'description' => null, 'product' => null])
 
 @php
-    $menu = \App\Support\Showcase::menu();
-    [$previous, $next] = \App\Support\Showcase::siblings('/'.request()->path());
+    $product ??= \App\Support\Products::current();
+    $showcase = (bool) (\App\Support\Products::get((string) $product)['showcase'] ?? false);
+    $menu = $showcase ? \App\Packages\Tallkit\Showcase::menu() : \App\Support\ProductDocs::menu($product);
+    [$previous, $next] = $showcase
+        ? \App\Packages\Tallkit\Showcase::siblings('/'.request()->path())
+        : \App\Support\ProductDocs::siblings($product, '/'.request()->path());
 @endphp
 
-<x-site.shell :$title :$description docs>
+<x-site.shell :$title :$description :$product docs>
     <div class="mx-auto max-w-[90rem] px-4 sm:px-6 lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-10 lg:px-8 xl:grid-cols-[15rem_minmax(0,1fr)_13rem]">
         {{-- persist keeps the menu and its scroll across wire:navigate; it starts on the current page's link and closes as a drawer when a link is followed. --}}
         <tk:sidebar
@@ -22,7 +28,7 @@
             class="w-72 p-0 [scrollbar-width:thin] lg:w-auto"
         >
             <div class="flex items-center justify-between border-b border-zinc-950/5 px-4 py-3 lg:hidden dark:border-white/10">
-                <span class="flex items-center gap-2 font-semibold text-zinc-950 dark:text-white"><x-site.logo class="size-6" /> TALLKit</span>
+                <span class="flex items-center gap-2 font-semibold text-zinc-950 dark:text-white"><x-site.logo :$product class="size-6" /> {{ \App\Support\Products::get((string) $product)['name'] ?? 'TALLKit' }}</span>
                 <tk:sidebar.toggle name="docs" icon="mdi:close" aria-label="Close menu" />
             </div>
 

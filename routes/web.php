@@ -1,27 +1,32 @@
 <?php
 
-use App\Support\ComponentDocs;
-use App\Support\Showcase;
+use App\Http\Controllers\GithubWebhookController;
+use App\Support\Products;
 use Illuminate\Support\Facades\Route;
 
-Route::view('/', 'site.home')->name('home');
-Route::view('/components', 'site.components')->name('components');
-
-foreach (Showcase::slugs() as $slug) {
-    Route::livewire('/components/'.$slug, 'pages::'.$slug);
+// Each package (config/products.php) on its own domains: its `routes` (TALLKit's showcase), or its
+// guides (routes/docs.php). The file is loaded once per domain, with `$key` the package's key.
+foreach (Products::all() as $key => $product) {
+    foreach ($product['domains'] as $domain) {
+        Route::domain($domain)->group(function () use ($key, $product) {
+            require base_path($product['routes'] ?? 'routes/docs.php');
+        });
+    }
 }
 
-Route::redirect('/docs', '/docs/introduction');
+// A push to a package's repository takes its docs at once, on any host (GithubWebhookController).
+Route::post('/webhooks/github', GithubWebhookController::class);
 
-Route::view('/docs/blaze', 'site.blaze')->name('blaze');
+// Any other host: the page that lists every package.
+Route::view('/', 'site.hub');
 
-// A component's doc is a component page, with its live examples and reference.
-Route::get('/docs/{slug}', fn (string $slug) => Showcase::isGuide($slug)
-    ? view('site.guide', ['slug' => $slug, 'guide' => ComponentDocs::guide($slug) ?? abort(404)])
-    : (Showcase::slugs()->contains($slug) ? redirect('/components/'.$slug, 301) : abort(404))
-)->where('slug', '[\w-]+')->name('guide');
-
-Route::get('/apexcharts-response', fn () => response()->json(['chart' => ['type' => 'line', 'height' => 200, 'animations' => ['enabled' => false]], 'series' => [['name' => 'F', 'data' => [request('n', 1), 2, 3]]]]));
-Route::get('/apexcharts-frappe-response', fn () => response()->json(['type' => 'bar', 'data' => ['labels' => ['x', 'y'], 'datasets' => [['name' => 'A', 'values' => [1, 2]]]]]));
-Route::get('/chartjs-response', fn () => response()->json(['type' => 'pie', 'data' => ['labels' => ['x', 'y'], 'datasets' => [['data' => [1, 2]]]]]));
-Route::get('/fetchable-response', fn () => response()->json(['message' => 'Hello World']));
+// The paths a package had under the shared docs domain (its `paths`: /tallkit/components/badge) move to its
+// own domain, keeping the rest of the path and the query string.
+foreach (Products::all() as $key => $product) {
+    foreach ($product['paths'] ?? [] as $path) {
+        Route::get($path.'/{rest?}', fn (?string $rest = null) => redirect()->away(
+            Products::url($key).'/'.$rest.(request()->getQueryString() ? '?'.request()->getQueryString() : ''),
+            301,
+        ))->where('rest', '.*');
+    }
+}

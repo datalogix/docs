@@ -5,6 +5,9 @@
 /* Classes written only in the docs' examples, which the pages render live (tallkit:docs runs before the build) */
 @source '../../vendor/datalogix/tallkit/docs/*.md';
 @source '../../storage/app/tallkit-docs/*.md';
+/* Laravel Datatable: its views and classes (literal Tailwind classes) for the live examples of its docs. */
+@source '../../vendor/datalogix/laravel-datatable/resources/views/**/*.blade.php';
+@source '../../vendor/datalogix/laravel-datatable/src/**/*.php';
 @source '../**/*.blade.php';
 @source '../**/*.js';
 
@@ -14,7 +17,7 @@
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-/* Site (resources/views/components/site, components/showcase, site/*) */
+/* Site (resources/views/components/site, site/*, packages/*) */
 /* Lead paragraph under a page title */
 .site-lead {
     @apply grid gap-3 text-lg leading-8 text-zinc-600 dark:text-zinc-400;
@@ -26,11 +29,11 @@
     @apply text-zinc-600 dark:text-zinc-400;
 }
 
-:is(.site-inline, .site-lead, .site-table, .site-prose) :not(pre) > code {
+:is(.site-inline, .site-lead, .site-table, .site-prose) :not(pre) > code:not(.not-prose *) {
     @apply rounded-md bg-zinc-100 px-1.5 py-0.5 font-mono text-[0.8125em] font-medium text-zinc-800 dark:bg-white/10 dark:text-zinc-200;
 }
 
-:is(.site-inline, .site-lead, .site-table, .site-prose) a {
+:is(.site-inline, .site-lead, .site-table, .site-prose) a:not(.not-prose *) {
     @apply font-medium text-zinc-950 underline decoration-zinc-950/20 underline-offset-4 transition hover:decoration-zinc-950 dark:text-white dark:decoration-white/30 dark:hover:decoration-white;
 }
 
@@ -66,62 +69,63 @@
     @apply grid grid-cols-1 gap-5 leading-7 text-zinc-600 dark:text-zinc-400;
 }
 
-.site-prose h2 {
+/* The text styles below leave a `not-prose` part alone (`:not(.not-prose *)`): a live example keeps its own look. */
+.site-prose h2:not(.not-prose *) {
     @apply mt-10 scroll-mt-24 text-2xl font-semibold tracking-tight text-zinc-950 dark:text-white;
 }
 
-.site-prose h3 {
+.site-prose h3:not(.not-prose *) {
     @apply mt-6 scroll-mt-24 text-lg font-semibold text-zinc-950 dark:text-white;
 }
 
-.site-prose-nested h2 {
+.site-prose-nested h2:not(.not-prose *) {
     @apply text-xl;
 }
 
-.site-prose h4 {
+.site-prose h4:not(.not-prose *) {
     @apply mt-4 font-semibold text-zinc-950 dark:text-white;
 }
 
-.site-prose strong {
+.site-prose strong:not(.not-prose *) {
     @apply font-semibold text-zinc-950 dark:text-white;
 }
 
-.site-prose ul {
+.site-prose ul:not(.not-prose *) {
     @apply grid list-disc gap-2 ps-5 marker:text-zinc-300 dark:marker:text-zinc-600;
 }
 
-.site-prose ol {
+.site-prose ol:not(.not-prose *) {
     @apply grid list-decimal gap-2 ps-5 marker:text-zinc-400;
 }
 
-.site-prose blockquote {
+.site-prose blockquote:not(.not-prose *) {
     @apply border-s-2 border-zinc-200 ps-4 italic dark:border-zinc-700;
 }
 
-.site-prose table {
+.site-prose table:not(.not-prose *) {
     @apply block w-full max-w-full overflow-x-auto rounded-xl text-sm;
     border-collapse: separate;
     border-spacing: 0;
     box-shadow: 0 0 0 1px --theme(--color-zinc-950 / 10%);
 }
 
-.dark .site-prose table {
+.dark .site-prose table:not(.not-prose *) {
     box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1);
 }
 
-.site-prose th {
+.site-prose th:not(.not-prose *) {
     @apply border-b border-zinc-950/10 bg-zinc-50 px-4 py-2.5 text-start text-xs font-semibold text-zinc-950 dark:border-white/10 dark:bg-white/[0.03] dark:text-white;
 }
 
-.site-prose td {
+.site-prose td:not(.not-prose *) {
     @apply border-b border-zinc-950/5 px-4 py-3 align-top dark:border-white/5;
 }
 
-.site-prose tr:last-child td {
+.site-prose tr:last-child td:not(.not-prose *) {
     @apply border-b-0;
 }
 
-.site-prose td:first-child {
+.site-prose td:first-child:not(.not-prose *) {
     @apply whitespace-nowrap;
 }
 
@@ -131,6 +135,11 @@
 }
 
 /* Inline code reads as typed: no ligatures (=> stays =>); tk:code does the same for blocks */
-:is(.site-prose, .site-table, .site-inline, .site-lead) code {
+:is(.site-prose, .site-table, .site-inline, .site-lead) code:not(.not-prose *) {
     font-variant-ligatures: none;
+}
+
+/* A package's guide: the text keeps a readable width, an example box (a wide table) takes the whole column */
+.site-prose.site-prose-guide > :not(.not-prose) {
+    @apply max-w-3xl;
 }
