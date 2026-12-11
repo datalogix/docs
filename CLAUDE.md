@@ -2,7 +2,8 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-The TALLKit site (https://tallkit.on-forge.com/) documents and showcases `datalogix/tallkit`. It is a
+The docs site of the Datalogix packages (see Packages below). Its main part, the TALLKit site
+(https://tallkit.on-forge.com/), documents and showcases `datalogix/tallkit`. It is a
 Laravel 12 app (PHP 8.4, Livewire 4, Tailwind 4) that requires TALLKit `^1.1` from Packagist. The
 package lives in its own repository (`datalogix/tallkit`) with its own `CLAUDE.md`: components
 and their docs are changed there, never here. The components come from the installed release
@@ -13,8 +14,8 @@ code is the installed release's, downloaded on each `composer install`/`update` 
 
 The site is where people decide to use TALLKit and learn how. Each change should serve one of these:
 
-1. **Every component has a page.** Each `docs/<component>.md` of the package has a page in
-   `resources/views/pages/`, listed in a category of `Showcase::CATEGORIES`. The guides
+1. **Every component has a page.** Each `docs/<component>.md` of the package with a `## Usage` is a
+   page (`/components/<slug>`), listed in a category of `Showcase::CATEGORIES`. The guides
    (introduction, installation, scripts, configuration, colors, shared props, JavaScript, PHP, HTML)
    are in `Showcase::GUIDES`.
 2. **The examples are true.** Each example renders the real component and shows exactly the code
@@ -32,39 +33,35 @@ The site is where people decide to use TALLKit and learn how. Each change should
 ## Guidelines
 
 - **Content in English**, as the package docs. The app forces the `en` locale.
-- **Component pages** are Livewire single-file components holding
-  `<x-showcase.page slug="...">`. The page renders the doc's Usage examples itself: the
-  text before the first `###` is the demo (its text under it), then one example per `###`, live
-  when it needs nothing from the page and as code only otherwise (`ComponentDocs::isLive`: no
-  outside variable or `$this`, no `wire:` other than `wire:key`, no `$wire`, no `'action' =>`
-  item, no `confirm="..."`, no `App\` class, no whole document: `<tk:html>`, `<head>`, `<body>`).
-- **The `<x-showcase.example>` written in a page are extras.** One titled as a doc example takes
-  its place, keeps the doc's text and must show that same case working (its Livewire state in the
-  page class, shown with `php="..."`): use it for the doc examples that are code only. The others
-  come after the doc examples, for what the doc does not show (all the colors, sizes, long text,
-  customization). Do not repeat a doc example as an extra; a variation worth documenting goes to
-  the package's doc instead. Show one idea per extra, with realistic data, not "foo"/"lorem".
-- **What a replacement may change** from the doc's code: a URL that would 404 on the site becomes
-  an `#anchor` or a site route (`/fetchable-response`, `/chartjs-response`...); data from a model
-  comes from a `with()` method returning objects (or the seeded `App\Models\User`); the
-  `preview-class` (a live doc example puts its inline elements side by side and each block one on
-  a row of its own, see `ComponentDocs::previewClass`; a chart or a page shell may need its own); a
-  shortcut that clashes with the site's search (⌘K/Ctrl K). A replacement titled `Usage` becomes
-  the demo; `:live="false"` shows a doc example as code only (one that cannot run here).
-- **Doc examples share the page's Livewire component**: a field with `name="body"` binds itself to
-  a `$body` property, and a `<tk:form>` without `wire:submit` calls `submit()`. Give the page's
-  properties names the doc examples do not use, and never a property the name of a method.
-- **A page whose doc has no Usage examples** shows its own examples, the first as the demo.
-- **What is not code** (a value shown live, a reset button) goes between `{{-- demo --}}` and
-  `{{-- /demo --}}`, so it renders but stays out of the copied code.
+- **Component pages are their doc** (`packages/tallkit/component`, `<x-showcase.page :$slug>`): the
+  text before the first `###` of Usage is the demo (its text under it), then one example per `###`.
+  An example runs when it needs nothing from the page (`ComponentDocs::isLive`: no outside variable
+  or `$this`, no `wire:` other than `wire:key`, no `$wire`, no `'action' =>` item, no
+  `confirm="..."`, no `App\` class, no whole document: `<tk:html>`, `<head>`, `<body>`), or when the
+  doc gives its state in a ` ```php live ` block: the properties and methods of a Livewire component
+  (`use` lines first) that the site runs the example in (`LiveExamples`, through
+  `App\Support\LiveComponents`), its public properties listed under it. Otherwise it is code only,
+  and a ` ```blade static ` block always is (an example that needs what the site lacks: a route, a
+  feed). A link of an example doesn't leave the page, nor does a form without `wire:submit`. To
+  make a code-only example run, give it a ` ```php live ` block in the package's doc (state that runs
+  as written: arrays rather than models). Uploads in examples take files up to 1 MB
+  (`AppServiceProvider`) and no example stores them.
+- **No component has a page of its own**: an example belongs in the package's doc, with a
+  ` ```php live ` block when it needs state. Each live block is a Livewire component of its own, so
+  examples never share state.
+- **What a doc example may change** from an app's code so it runs here: a URL that would 404 becomes
+  an `#anchor` or a site route (`/fetchable-response`, `/api/orders/summary`...); data from a model
+  comes from a `with()` method returning arrays (or the seeded `App\Models\User`); a shortcut that
+  clashes with the site's search (⌘K/Ctrl K). The preview's layout is `ComponentDocs::previewClass`
+  (inline elements side by side, each block on a row of its own, a page shell in a scrolling box).
 - **Never document here what belongs in the package.** A wrong or missing prop, slot or behavior is
   fixed in the package's `docs/` (or the component) and reaches the site with the next release.
   The site only adds examples and its own pages (home, components index, Blaze benchmark).
 - **Use TALLKit components** for the site's own UI where one exists; plain Tailwind only for the
   site shell and layout (`resources/views/components/site/`, `.site-*` classes in `resources/css/app.css`).
-- **A new page needs no route**: `routes/web.php` registers every view in `resources/views/pages/`,
-  and `tests/Feature/PagesTest.php` and the visual test pick it up. Add the slug to a category, and
-  to `PAGES_WITH_USERS` if it reads seeded users.
+- **A new component needs no route**: `routes/packages/tallkit.php` registers every component of
+  `Showcase::slugs()` (each doc with a `## Usage`), and `tests/Feature/Tallkit/PagesTest.php`
+  and the visual test pick the pages up. Add the slug to a category.
 - **The Blaze benchmark** (`resources/data/blaze-benchmark.json`) is regenerated with the package's
   `scripts/bench-blaze.php` when components change, not edited by hand.
 
@@ -82,13 +79,17 @@ involved (`VISUAL_ONLY=<page>`), and save its baseline again once the change is 
 
 ## Updating TALLKit
 
+A release of any documented package (`datalogix/*`, within its constraint) comes as a Dependabot pull request
+(`.github/dependabot.yml`, checked daily) that changes only `composer.lock`, and the CI
+(`.github/workflows/datalogix.yml`, the tests layer of `datalogix/workflows`) runs `docs:pull` and `composer test` on
+it. The deploy builds the CSS and downloads the docs by itself; the visual test and the checks below are still done
+by hand, on the pull request's branch, before merging it. A major release needs these steps by hand, starting with
+the constraint in `composer.json`.
+
 1. `composer update datalogix/tallkit`, then `npm run build` (the CSS imports
    `vendor/datalogix/tallkit/resources/css/tallkit.css` and `@source`s its views).
 2. `composer test`, then the visual test on every page: check the flagged ones.
-3. Check the replacements against the new docs: a replacement takes a doc example's place only
-   while the titles match, so a renamed `###` turns it into an extra that repeats the case. Rename
-   it, update it to the doc's new code, or remove it when the doc example now runs on its own.
-4. For new or changed components, add or adjust their pages and examples; check the copy on the
+3. For new components, add their slug to a category of `Showcase::CATEGORIES`; check the copy on the
    home page (component count, supported Laravel/Livewire/Tailwind versions).
 
 A release that only changes docs needs `composer update datalogix/tallkit` and nothing else: the
@@ -118,7 +119,76 @@ change with the package installed from that clone. To try unreleased components,
 as a `path` repository for the session and restore `composer.json`/`composer.lock` before
 committing.
 
+## Packages
+
+The app is the docs site of every Datalogix package, TALLKit being one of them. `config/products.php`
+lists them, each on its own domains (the package's name under datalogix.com.br first, `<package>.test`
+for `herd link <package>`; TALLKit also keeps `tallkit.on-forge.com` and `tallkit-site.test`).
+`routes/web.php` registers each package's routes under `Route::domain`: the file its entry names in
+`routes` (TALLKit's showcase, `routes/packages/tallkit.php`; Laravel Datatable's home,
+`routes/packages/laravel-datatable.php`, which requires `routes/docs.php` and replaces its `/` with a
+live table, `home` in its entry pointing the brand link there), else `routes/docs.php`, its guides
+(`/docs/<slug>` is the package's `<slug>.md`, at the root of its `docs/` or one subfolder down, found by name through `App\Support\DocFiles` (TALLKit's `components/` and `guides/` too), read by `ProductDocs`; `/` goes to its first page);
+either is loaded once per domain with `$key` the package's key, so its routes carry no names. On a host
+no package claims, each of a package's `paths` (`/datatable/...`, the old shared docs domain) redirects
+301 to its own domain. Every guide, TALLKit's
+included, is `site/product-guide` from `ProductDocs::guide()` (in a TALLKit guide, a ```` ```blade ```` block
+with a ` ```php live ` block right under it runs as on a component page, laid out by `ComponentDocs::previewClass()`); a TALLKit link to a component's doc goes
+to its component page. Any host no package
+claims shows the page listing them all (`site/hub.blade.php`); `HUB_URL` makes the package switcher at
+the top of every page link to it. The frame (`x-site.shell`, `x-site.docs`, `x-site.logo`) takes the
+package of the request's host (`Products::current()`). Tests run on TALLKit's host (`APP_URL` in
+`phpunit.xml`); another package's page is requested with its full URL.
+
+- **A package's docs are the source.** Its menu is its `docs/README.md` (each `## ` a group, each
+  `- [Label](slug.md): text` a page). TALLKit's guides too (the component docs are left out; the Blaze
+  benchmark goes after `configuration`), and the site's own list (`Showcase::GUIDES`) only while the
+  docs have no README. A page, its menu entry or a link is fixed in the package's `docs/`, never here.
+  Links between its docs stay relative; a GitHub link to another package's doc goes to that package's
+  site, on the same kind of host as the page (`.test` links to `.test`).
+- **A package's docs follow its repository by themselves.** A GitHub webhook on each package's repository
+  (push events, `application/json`, secret `GITHUB_WEBHOOK_SECRET`, at `<any package domain>/webhooks/github`)
+  runs `docs:pull <package>` after answering, when the push is to the branch the site reads (its `ref`, `main`
+  by default): `App\Http\Controllers\GithubWebhookController`, off while the secret is empty. The scheduler
+  runs `docs:pull --soft` every hour for a missed call (`routes/console.php`), and a new release comes as a
+  Dependabot pull request (Updating TALLKit). Parsed docs and menus are cached by file version, so new docs
+  show on the next request; only Tailwind classes no view uses yet wait for the next deploy's build.
+- `php artisan docs:pull` runs `tallkit:docs` (which takes `main`'s README.md as it is) and downloads
+  each other package's `docs/` at its `ref` (`main` by default) into its folder
+  (`storage/app/docs/<package>`); Composer runs it after `install`/`update`. `GITHUB_TOKEN` reads a
+  private repository. Point a package's docs at a local clone
+  (`LARAVEL_DATATABLE_DOCS_PATH=../laravel-datatable/docs`) to preview them; the command never writes
+  into another git repository.
+- **Each package keeps to its own folders**: `app/Packages/<Package>/` (its classes and service
+  provider, listed in `bootstrap/providers.php`), `resources/views/packages/<package>/` (its pages
+  and its `components/`), `routes/packages/<package>.php`
+  and `tests/Feature/<Package>/`. What every package shares stays at the root: `app/Support/`
+  (`Products`, `ProductDocs`, `ExampleCode`, `ShowsExampleState`), `resources/views/site/` and `components/site/` (the frame, the example box and its state, the list of
+  packages, a package's guide) and `tests/Feature/Site/`. TALLKit's component pages are its demos;
+  a package without demos (Guardian) has no folder at all.
+- A new package is one entry in `config/products.php` (name, description, icon, repository, docs,
+  domains, and `routes` or `paths` if it needs them), its domain on the server and the webhook on its
+  repository: no route, view or test to add. Require it in `composer.json` only when the site runs its
+  live examples (a `live` runner) or its components.
+- **Live examples in a package's docs**: (TALLKit's are above, in Guidelines) a ` ```php live ` block shows as code, and runs when
+  the package's entry names a runner (`live`, an `App\Support\LiveExamples`) that returns a Livewire
+  component for it: in the same example box as TALLKit's (`x-site.example`, the preview over the
+  runner's `code()`, the whole component), without the state panel TALLKit's examples have (a table's
+  state is the table itself; ` ```php live collapsed ` folds the code behind its "Expand" button,
+  `tests/Feature/LaravelDatatable/DocsExamplesTest.php` fails when a block of the real docs stops running). Laravel Datatable's (`app/Packages/LaravelDatatable/LiveExamples.php`) turns each
+  block (its `use` lines and component methods) into a class in `storage/framework/live-examples`, its
+  table kept out of the URL, on sample posts (`App\Models\Post` in the docs is
+  `App\Packages\LaravelDatatable\Models\Post`, the `datatable_posts` table, put back every hour by
+  `laravel-datatable:reset-posts`, so the scheduler must run). It needs `datalogix/laravel-datatable`
+  (its views and classes are in Tailwind's `@source`) and `league/csv` for the export example; without
+  the package the blocks stay code only, and a block that fails shows as code and is reported. The
+  examples are rendered in the route, before the page (`ProductDocs::liveExamples`): a view that fails
+  flushes Blade's state. Each example and the code under it take the whole column (`.site-prose-live`),
+  so keep an example's table within about 850px. The blocks come from the package's repository and run
+  here as code: only trusted repositories get a runner.
+
 ## Conventions
 
-- Commit messages in English, as a short natural description with no type prefix (no `feat:`, `fix:`, `docs:`...). Ex.: `Improvement home page`, `Update TALLKit to v1`.
+- Commits: Conventional Commits, in English. Ex.: `feat: add the Laravel Datatable docs`, `fix: keep the docs of a package without its archive`.
 - JS dependencies are installed with npm (`package-lock.json`).
+- Issues and pull requests: English

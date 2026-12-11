@@ -1,0 +1,17 @@
+version: 2
+updates:
+  # A new release of a documented package (config/products.php) becomes a pull request; its tests run there, and
+  # the merge deploys it. A docs change without a release needs no pull request: the GitHub webhook
+  # (/webhooks/github) and the hourly `docs:pull` take it.
+  - package-ecosystem: composer
+    directory: /
+    schedule:
+      interval: daily
+    allow:
+      - dependency-name: datalogix/*
+    groups:
+      datalogix:
+        patterns:
+          - datalogix/*
+    # Within each constraint: a major release needs the site adapted by hand.
+    versioning-strategy: lockfile-only

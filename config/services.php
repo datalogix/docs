@@ -28,6 +28,14 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    // Optional: `token` is read by `php artisan docs:pull` to download the docs of a private repository;
+    // `webhook_secret` is the secret of the GitHub webhook that pulls a package's docs on each push
+    // (/webhooks/github, off while it is empty).
+    'github' => [
+        'token' => env('GITHUB_TOKEN'),
+        'webhook_secret' => env('GITHUB_WEBHOOK_SECRET'),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

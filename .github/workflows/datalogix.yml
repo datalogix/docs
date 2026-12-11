@@ -1,0 +1,36 @@
+name: datalogix
+
+# Tests on pull requests (the Dependabot ones that update datalogix/tallkit included), on main and weekly for the
+# audits. Only the tests layer of datalogix/workflows: no Claude review, security review or risk gate.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  merge_group:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 9 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  actions: read
+  id-token: write
+
+jobs:
+  pipeline:
+    uses: datalogix/workflows/.github/workflows/project.yml@v2
+    secrets: inherit
+    with:
+      # The PHP the site runs on (composer.json allows ^8.4, so the newest would be taken otherwise).
+      php-version: "8.4"
+      review: false
+      security-review: false
+      risk-gate: false
+      fix-ci: false
+      incidents: false
+      # The docs of the other products first (php artisan docs:pull: Laravel Datatable's, from GitHub), so
+      # tests/Feature/LaravelDatatable/DocsExamplesTest runs every live example of them instead of skipping.
+      test-command: php artisan docs:pull && composer test

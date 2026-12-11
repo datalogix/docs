@@ -72,6 +72,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Packages Page URL
+    |--------------------------------------------------------------------------
+    |
+    | Where the page listing every package (config/products.php) is served: any host no package
+    | claims shows it. When set, the package switcher at the top of every page links to it.
+    |
+    */
+
+    'hub_url' => env('HUB_URL'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Timezone
     |--------------------------------------------------------------------------
     |
