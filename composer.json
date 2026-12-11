@@ -1,6 +1,6 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "datalogix/tallkit-site",
+    "name": "datalogix/docs",
     "type": "project",
     "description": "The documentation site of the Datalogix packages: TALLKit, Laravel Datatable and the others.",
     "keywords": [

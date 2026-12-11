@@ -24,6 +24,8 @@ jobs:
     uses: datalogix/workflows/.github/workflows/project.yml@v2
     secrets: inherit
     with:
+      # The PHP the site runs on (composer.json allows ^8.4, so the newest would be taken otherwise).
+      php-version: "8.4"
       review: false
       security-review: false
       risk-gate: false
