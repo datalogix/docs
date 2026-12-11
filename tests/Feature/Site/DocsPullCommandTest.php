@@ -12,35 +12,34 @@ beforeEach(function () {
 afterEach(fn () => File::deleteDirectory($this->folder));
 
 /**
- * A .tar.gz as GitHub serves a repository: one folder with these files.
+ * GitHub answering for a repository with these files: the tree of its ref and each file's contents.
  *
  * @param  array<string, string>  $files
+ * @return array<string, mixed>
  */
-function repositoryArchive(array $files): string
+function githubRepository(array $files, string $ref = 'main'): array
 {
-    $tar = storage_path('framework/testing/repository-'.uniqid().'.tar');
-    File::ensureDirectoryExists(dirname($tar));
+    $tree = collect($files)->keys()->map(fn (string $path) => ['path' => $path, 'type' => 'blob'])
+        ->push(['path' => 'docs', 'type' => 'tree'])
+        ->values()
+        ->all();
 
-    $archive = new PharData($tar);
-
-    foreach ($files as $path => $contents) {
-        $archive->addFromString('laravel-datatable-main/'.$path, $contents);
-    }
-
-    $archive->compress(Phar::GZ);
-    $body = File::get($tar.'.gz');
-    File::delete([$tar, $tar.'.gz']);
-
-    return $body;
+    return [
+        "api.github.com/repos/datalogix/laravel-datatable/git/trees/{$ref}*" => Http::response(['tree' => $tree]),
+        ...collect($files)->mapWithKeys(fn (string $contents, string $path) => [
+            "raw.githubusercontent.com/datalogix/laravel-datatable/{$ref}/{$path}" => Http::response($contents),
+        ])->all(),
+    ];
 }
 
 test('it replaces the docs of a product with those of its ref', function () {
-    Http::fake(['codeload.github.com/datalogix/laravel-datatable/tar.gz/main' => Http::response(repositoryArchive([
+    Http::fake(githubRepository([
         'docs/README.md' => "# Documentation\n",
         'docs/tables.md' => "# Tables\n",
+        'docs/images/table.png' => 'png',
         'README.md' => "# Not a doc\n",
         'src/DataTable.php' => '<?php',
-    ]))]);
+    ]));
 
     File::ensureDirectoryExists($this->folder);
     File::put($this->folder.'/removed.md', '# Removed');
@@ -53,20 +52,33 @@ test('it replaces the docs of a product with those of its ref', function () {
         ->and(File::get($this->folder.'/tables.md'))->toBe("# Tables\n");
 });
 
-test('the docs keep their subfolders', function () {
-    Http::fake(['codeload.github.com/datalogix/laravel-datatable/tar.gz/main' => Http::response(repositoryArchive([
+test('the docs keep their subfolders, one level down', function () {
+    Http::fake(githubRepository([
         'docs/README.md' => "# Documentation\n",
         'docs/columns/column-types.md' => "# Column types\n",
-    ]))]);
+        'docs/columns/deep/too-deep.md' => "# Too deep\n",
+    ]));
 
     $this->artisan('docs:pull', ['product' => 'laravel-datatable'])->assertSuccessful();
 
-    expect(File::get($this->folder.'/columns/column-types.md'))->toBe("# Column types\n");
+    expect(File::get($this->folder.'/columns/column-types.md'))->toBe("# Column types\n")
+        ->and(File::exists($this->folder.'/columns/deep/too-deep.md'))->toBeFalse();
+});
+
+test('it reads another ref', function () {
+    config(['products.laravel-datatable.ref' => 'v1.0.0']);
+    Http::fake(githubRepository(['docs/tables.md' => "# Tables v1\n"], 'v1.0.0'));
+
+    $this->artisan('docs:pull', ['product' => 'laravel-datatable'])
+        ->expectsOutputToContain('[laravel-datatable] 1 docs from datalogix/laravel-datatable [v1.0.0].')
+        ->assertSuccessful();
+
+    expect(File::get($this->folder.'/tables.md'))->toBe("# Tables v1\n");
 });
 
 test('it sends the GitHub token when there is one', function () {
     config(['services.github.token' => 'secret']);
-    Http::fake(['*' => Http::response(repositoryArchive(['docs/tables.md' => "# Tables\n"]))]);
+    Http::fake(githubRepository(['docs/tables.md' => "# Tables\n"]));
 
     $this->artisan('docs:pull', ['product' => 'laravel-datatable'])->assertSuccessful();
 
@@ -89,19 +101,26 @@ test('a failed download fails and keeps the docs, or only warns with --soft', fu
 ]);
 
 test('a repository without docs fails', function () {
-    Http::fake(['*' => Http::response(repositoryArchive(['README.md' => "# Readme\n"]))]);
+    Http::fake(githubRepository(['README.md' => "# Readme\n"]));
 
     $this->artisan('docs:pull', ['product' => 'laravel-datatable'])
         ->expectsOutputToContain('No docs found in datalogix/laravel-datatable [main].')
         ->assertFailed();
 });
 
-test('an archive that cannot be read fails', function () {
-    Http::fake(['*' => Http::response('not an archive')]);
+test('a doc that cannot be downloaded fails and keeps the docs', function () {
+    Http::fake([
+        'api.github.com/*' => Http::response(['tree' => [['path' => 'docs/tables.md', 'type' => 'blob']]]),
+        'raw.githubusercontent.com/*' => Http::response('', 404),
+    ]);
+    File::ensureDirectoryExists($this->folder);
+    File::put($this->folder.'/tables.md', '# Kept');
 
     $this->artisan('docs:pull', ['product' => 'laravel-datatable'])
-        ->expectsOutputToContain('Could not update the docs')
+        ->expectsOutputToContain('GitHub answered 404 for docs/tables.md of datalogix/laravel-datatable [main].')
         ->assertFailed();
+
+    expect(File::get($this->folder.'/tables.md'))->toBe('# Kept');
 });
 
 test('it never writes into another git repository', function () {

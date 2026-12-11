@@ -2,19 +2,20 @@
 
 namespace App\Console\Commands;
 
-use App\Support\DocFiles;
 use App\Support\ProductDocs;
 use App\Support\Products;
 use Illuminate\Console\Command;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
-use PharData;
 use Throwable;
 
 /**
  * Downloads the docs/ of each documented product (config/products.php) from GitHub, at its `ref`
- * (main by default), into the folder the site reads, and TALLKit's through `tallkit:docs`.
+ * (main by default; a file at a time, so a docs/ the package's archive leaves out is still found), into the folder the site reads, and TALLKit's through `tallkit:docs`.
  * Composer runs it with --soft after install and update, so each deploy takes the docs as they are:
  * a failure then only warns, and the product keeps the docs it had.
  */
@@ -26,7 +27,9 @@ class DocsPullCommand extends Command
 
     protected $description = 'Download the docs of every product from GitHub';
 
-    protected const ARCHIVE = 'https://codeload.github.com/%s/tar.gz/%s';
+    protected const TREE = 'https://api.github.com/repos/%s/git/trees/%s?recursive=1';
+
+    protected const RAW = 'https://raw.githubusercontent.com/%s/%s/%s';
 
     public function handle(): int
     {
@@ -67,37 +70,38 @@ class DocsPullCommand extends Command
         }
 
         $ref = (string) ($product['ref'] ?? 'main');
-        // A new path each run: PharData keeps the archives it opened, by path, for the whole process.
         $work = storage_path('framework/docs-'.$key.'-'.Str::random(8));
 
         try {
-            File::ensureDirectoryExists($work);
+            // The files of the ref, rather than its archive: a package's .gitattributes may leave docs/
+            // out of it (export-ignore), as it should for Composer's download.
+            $tree = $this->github()->get(sprintf(self::TREE, $product['repository'], rawurlencode($ref)));
 
-            $response = Http::timeout(60)
-                ->when(config('services.github.token'), fn ($http, $token) => $http->withToken($token))
-                ->get(sprintf(self::ARCHIVE, $product['repository'], $ref));
-
-            if ($response->failed()) {
-                return $this->failWith("[{$key}] GitHub answered {$response->status()} for {$product['repository']} [{$ref}].");
+            if ($tree->failed()) {
+                return $this->failWith("[{$key}] GitHub answered {$tree->status()} for {$product['repository']} [{$ref}].");
             }
 
-            File::put($work.'/docs.tar.gz', $response->body());
-
-            // The archive holds one folder (<repository>-<ref>/) with the whole repository.
-            (new PharData($work.'/docs.tar.gz'))->extractTo($work.'/extracted');
-            $docs = File::glob($work.'/extracted/*/docs')[0] ?? null;
             // Its root and one subfolder down (DocFiles), each copied to the same place.
-            $files = $docs ? [...File::glob($docs.'/*.md'), ...File::glob($docs.'/*/*.md')] : [];
+            $files = collect($tree->json('tree', []))
+                ->filter(fn (array $item) => ($item['type'] ?? null) === 'blob' && preg_match('#^docs/([^/]+/)?[^/]+\.md$#', $item['path'] ?? ''))
+                ->pluck('path')
+                ->values();
 
-            if ($files === []) {
+            if ($files->isEmpty()) {
                 return $this->failWith("[{$key}] No docs found in {$product['repository']} [{$ref}].");
             }
 
             File::ensureDirectoryExists($work.'/docs');
 
-            foreach ($files as $file) {
-                File::ensureDirectoryExists(dirname($copy = $work.'/docs/'.DocFiles::relative($docs, $file)));
-                File::copy($file, $copy);
+            foreach ($files as $path) {
+                $file = $this->github()->get(sprintf(self::RAW, $product['repository'], $ref, $path));
+
+                if ($file->failed()) {
+                    return $this->failWith("[{$key}] GitHub answered {$file->status()} for {$path} of {$product['repository']} [{$ref}].");
+                }
+
+                File::ensureDirectoryExists(dirname($copy = $work.'/'.$path));
+                File::put($copy, $file->body());
             }
 
             // Swapped in place of the old folder at the end, so a page never reads half of them.
@@ -116,9 +120,17 @@ class DocsPullCommand extends Command
             File::deleteDirectory($work);
         }
 
-        $this->info('['.$key.'] '.count($files)." docs from {$product['repository']} [{$ref}].");
+        $this->info('['.$key.'] '.$files->count()." docs from {$product['repository']} [{$ref}].");
 
         return true;
+    }
+
+    protected function github(): PendingRequest
+    {
+        return Http::timeout(60)
+            // A dropped connection or a GitHub error is tried again; a missing ref or file is not.
+            ->retry(2, 500, fn (Throwable $e) => $e instanceof ConnectionException || ($e instanceof RequestException && $e->response->serverError()), throw: false)
+            ->when(config('services.github.token'), fn (PendingRequest $http, string $token) => $http->withToken($token));
     }
 
     /**
