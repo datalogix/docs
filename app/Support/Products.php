@@ -6,8 +6,8 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
 /**
- * The packages this app documents (config/products.php), each on its own domains: TALLKit, with its
- * showcase, and the others, whose guides are their docs/ folder.
+ * The packages this app documents (config/products.php), each on its own domains and with its
+ * own site (Site).
  */
 class Products
 {
@@ -29,16 +29,6 @@ class Products
     public static function all(): Collection
     {
         return collect(config('products', []))->map(fn (array $product, string $key) => static::get($key));
-    }
-
-    /**
-     * The products documented only by their docs/ folder (not the showcase).
-     *
-     * @return Collection<string, array<string, mixed>>
-     */
-    public static function documented(): Collection
-    {
-        return static::all()->reject(fn (array $product) => $product['showcase'] ?? false);
     }
 
     /**
@@ -70,6 +60,26 @@ class Products
         return $local
             ? $request->getScheme().'://'.$local.(in_array($request->getPort(), [80, 443], true) ? '' : ':'.$request->getPort())
             : 'https://'.$domains[0];
+    }
+
+    /**
+     * How a product's site is put together, null for no product.
+     */
+    public static function site(?string $key): ?Site
+    {
+        $product = static::get((string) $key);
+
+        return $product === null ? null : new ($product['site'] ?? Site::class)($key, $product);
+    }
+
+    /**
+     * The public address of a product, whatever host the request is on: what search engines should keep.
+     */
+    public static function publicUrl(string $key): ?string
+    {
+        $domain = static::get($key)['domains'][0] ?? null;
+
+        return $domain === null ? null : 'https://'.$domain;
     }
 
     /**

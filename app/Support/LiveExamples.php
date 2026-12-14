@@ -3,8 +3,8 @@
 namespace App\Support;
 
 /**
- * Runs the live examples of a package's docs: the ```php live blocks of its guides. A package names
- * its implementation in config/products.php (`live`); without one its blocks show as code only.
+ * Runs the live examples of a package's docs: the ```php live blocks of its guides. A package's is
+ * App\Packages\<Package>\LiveExamples, found by its name; without it its blocks show as code only.
  */
 interface LiveExamples
 {

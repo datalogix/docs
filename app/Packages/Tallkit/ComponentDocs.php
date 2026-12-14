@@ -3,18 +3,12 @@
 namespace App\Packages\Tallkit;
 
 use App\Support\DocFiles;
-use Closure;
+use App\Support\Markdown;
 use DOMDocument;
 use DOMText;
 use Illuminate\Support\Facades\Blade;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
-use League\CommonMark\Environment\Environment;
-use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
-use League\CommonMark\Extension\InlinesOnly\InlinesOnlyExtension;
-use League\CommonMark\Extension\Table\TableExtension;
-use League\CommonMark\MarkdownConverter;
 use Throwable;
 
 /**
@@ -35,6 +29,11 @@ class ComponentDocs
     protected const TAG_TABLES = ['Slots' => 'slots', 'Events' => 'events', 'Customization' => 'prefixes'];
 
     /**
+     * The ids of a component page's own sections: an example titled the same gets another one.
+     */
+    protected const PAGE_SECTIONS = ['reference', 'props', 'slots', 'events', 'customization', 'accessibility', 'behavior-notes', 'related'];
+
+    /**
      * A markdown table: consecutive lines starting with "|".
      */
     protected const TABLE_PATTERN = '/(?:^\|.*(?:\n|$))+/m';
@@ -49,17 +48,13 @@ class ComponentDocs
      */
     protected static array $meta = [];
 
-    protected static ?MarkdownConverter $block = null;
-
-    protected static ?MarkdownConverter $inline = null;
-
     /**
      * The folder of the docs: TALLKIT_DOCS_PATH, or the installed release's until it exists
-     * (php artisan tallkit:docs not run yet).
+     * (php artisan docs:pull not run yet).
      */
     public static function folder(): string
     {
-        $folder = config('app.tallkit_docs');
+        $folder = config('products.tallkit.docs');
         $folder = $folder ? (str_starts_with($folder, '/') ? $folder : base_path($folder)) : null;
 
         return $folder && is_dir($folder) ? $folder : base_path('vendor/datalogix/tallkit/docs');
@@ -100,7 +95,7 @@ class ComponentDocs
             return static::$cache[$slug] = null;
         }
 
-        return static::$cache[$slug] = static::remember('component-docs:'.$slug, static::version($slug), fn () => static::parse($slug, File::get(static::path($slug))));
+        return static::$cache[$slug] = Markdown::remember('component-docs:'.$slug, static::version($slug), fn () => static::parse($slug, File::get(static::path($slug))));
     }
 
     /**
@@ -131,29 +126,11 @@ class ComponentDocs
     }
 
     /**
-     * The cached value of a key, computed again when its version changes. One entry per key, so
-     * the versions left behind by each deploy do not pile up in the cache.
-     */
-    public static function remember(string $key, string $version, Closure $callback): mixed
-    {
-        $cached = Cache::get($key);
-
-        if (is_array($cached) && ($cached['version'] ?? null) === $version) {
-            return $cached['value'];
-        }
-
-        Cache::forever($key, ['version' => $version, 'value' => $value = $callback()]);
-
-        return $value;
-    }
-
-    /**
-     * The version of a parsed doc: changes with the doc, this class and the package's tk:code
-     * (which renders the code blocks), so a new TALLKit release or a change here parses again.
+     * The version of a parsed doc: changes with the doc, this class and what renders its Markdown.
      */
     protected static function version(string $slug): string
     {
-        return File::lastModified(static::path($slug)).':'.filemtime(__FILE__).':'.filemtime(base_path('vendor/datalogix/tallkit/resources/views/code/code.blade.php'));
+        return File::lastModified(static::path($slug)).':'.filemtime(__FILE__).':'.Markdown::version();
     }
 
     /**
@@ -502,60 +479,12 @@ class ComponentDocs
 
     public static function inline(string $markdown): string
     {
-        static::$inline ??= static::converter(new InlinesOnlyExtension);
-
-        return static::links(trim(static::$inline->convert($markdown)->getContent()));
+        return static::links(Markdown::inline($markdown));
     }
 
     public static function markdown(string $markdown): string
     {
-        static::$block ??= static::converter(new CommonMarkCoreExtension, new TableExtension);
-
-        return static::codeBlocks(static::headingIds(static::links(static::$block->convert($markdown)->getContent())));
-    }
-
-    /**
-     * Renders each code block of the markdown as a tk:code titled with its language: highlighted
-     * when it names one (Blade is shown as HTML), plain otherwise, always with a copy button.
-     */
-    protected static function codeBlocks(string $html): string
-    {
-        return preg_replace_callback(
-            '/<pre><code(?: class="language-([\w-]+)")?>(.*?)<\/code><\/pre>/s',
-            function (array $match) {
-                $language = ['blade' => 'html', 'sh' => 'bash', 'shell' => 'bash'][$match[1]] ?? ($match[1] ?: null);
-
-                return Blade::render('<tk:code :$code :$language :$title :highlight="$language !== null" copyable />', [
-                    'code' => html_entity_decode($match[2], ENT_QUOTES | ENT_HTML5),
-                    'language' => $language,
-                    'title' => $match[1] ?: null,
-                ]);
-            },
-            $html,
-        );
-    }
-
-    protected static function converter(object ...$extensions): MarkdownConverter
-    {
-        $environment = new Environment(['html_input' => 'escape', 'allow_unsafe_links' => false]);
-
-        foreach ($extensions as $extension) {
-            $environment->addExtension($extension);
-        }
-
-        return new MarkdownConverter($environment);
-    }
-
-    /**
-     * Gives `<h2>` and `<h3>` an id, for the "On this page" index and anchor links.
-     */
-    protected static function headingIds(string $html): string
-    {
-        return preg_replace_callback(
-            '/<(h[23])>(.*?)<\/\1>/s',
-            fn (array $match) => '<'.$match[1].' id="'.Str::slug(html_entity_decode(strip_tags($match[2]))).'">'.$match[2].'</'.$match[1].'>',
-            $html,
-        );
+        return static::links(Markdown::html($markdown));
     }
 
     /**
@@ -568,6 +497,32 @@ class ComponentDocs
             fn (array $match) => 'href="'.static::url($match[1]).'"',
             $html,
         );
+    }
+
+    /**
+     * The id of an example, by its title, which may hold code (`tk:html`).
+     */
+    public static function exampleId(string $title): string
+    {
+        $slug = Str::slug(str_replace('`', '', $title));
+
+        return $slug.(in_array($slug, self::PAGE_SECTIONS, true) ? '-example' : '');
+    }
+
+    /**
+     * The anchor of a doc's heading on its component page, `$parent` being the `##` it is under: the
+     * examples have their own, and the props and the tables of each tag are in the reference.
+     */
+    public static function anchor(string $parent, string $heading): string
+    {
+        $slug = Str::slug($heading);
+
+        return match (true) {
+            $parent === 'Usage' => $heading === 'Usage' ? '' : static::exampleId($heading),
+            $parent === 'Props' => preg_match('/^tk:[\w.-]+$/', $heading) ? Str::slug(str_replace(['tk:', '.'], ['', '-'], $heading)) : 'reference',
+            isset(self::TAG_TABLES[$heading]) => 'reference',
+            default => $slug,
+        };
     }
 
     /**

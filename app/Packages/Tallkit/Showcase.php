@@ -3,15 +3,22 @@
 namespace App\Packages\Tallkit;
 
 use App\Support\DocFiles;
+use App\Support\Markdown;
 use App\Support\ProductDocs;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
 /**
- * The site map: guides, layouts and components, read from resources/views/packages/tallkit/pages and the TALLKit docs.
+ * The site map: guides, layouts and components, read from the TALLKit docs.
  */
 class Showcase
 {
+    /**
+     * Where a component's code is in the package's repository: docs:pull takes the doc of a branch only
+     * while it is the same as the installed release's, the one the site runs.
+     */
+    public const CODE = ['resources/views/{slug}', 'resources/js/components/{slug}.js'];
+
     /**
      * Categories, used as filters on the components index.
      */
@@ -86,14 +93,11 @@ class Showcase
      */
     public static function components(): Collection
     {
-        // Reads every doc, so it is kept until a page or a doc is added or removed (both folders'
-        // mtime) or the docs are downloaded again (a new folder), and read once per request.
-        return once(fn () => collect(ComponentDocs::remember(
+        // Reads every doc, so it is kept until a doc is added or removed (the folder's mtime) or the
+        // docs are downloaded again (a new folder), and read once per request.
+        return once(fn () => collect(Markdown::remember(
             'showcase:components',
-            collect([resource_path('views/packages/tallkit/pages'), __FILE__])
-                ->map(fn (string $path) => file_exists($path) ? filemtime($path) : 0)
-                ->push(DocFiles::stamp(ComponentDocs::folder()))
-                ->implode(':'),
+            filemtime(__FILE__).':'.DocFiles::stamp(ComponentDocs::folder()),
             fn () => static::slugs()
                 ->map(fn (string $slug) => [
                     'slug' => $slug,
@@ -122,23 +126,6 @@ class Showcase
             'Layouts' => $components->whereIn('slug', self::LAYOUTS)->values(),
             'Components' => $components->whereNotIn('slug', self::LAYOUTS)->values(),
         ];
-    }
-
-    /**
-     * The previous and next pages, in menu order.
-     *
-     * @return array{0: ?array<string, string>, 1: ?array<string, string>}
-     */
-    public static function siblings(string $href): array
-    {
-        $pages = collect(static::menu())->flatten(1)->values();
-        $index = $pages->search(fn (array $page) => $page['href'] === $href);
-
-        if ($index === false) {
-            return [null, null];
-        }
-
-        return [$index > 0 ? $pages->get($index - 1) : null, $pages->get($index + 1)];
     }
 
     /**

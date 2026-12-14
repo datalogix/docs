@@ -3,7 +3,6 @@
 namespace App\Packages\Tallkit;
 
 use App\Support\LiveComponents;
-use App\Support\ShowsExampleState;
 use Throwable;
 
 use function Livewire\on;
@@ -65,6 +64,6 @@ class LiveExamples
      */
     protected static function view(string $blade): string
     {
-        return "<div class=\"contents\">\n{$blade}\n<x-site.state :state=\"\$this->exampleState()\" />\n</div>";
+        return "<div class=\"contents\">\n{$blade}\n<x-showcase.state :state=\"\$this->exampleState()\" />\n</div>";
     }
 }

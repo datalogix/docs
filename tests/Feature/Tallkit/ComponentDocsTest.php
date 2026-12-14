@@ -2,6 +2,7 @@
 
 use App\Packages\Tallkit\ComponentDocs;
 use App\Packages\Tallkit\Showcase;
+use App\Support\Markdown;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
 
@@ -130,9 +131,9 @@ test('every link between the docs reaches a heading of its page', function () {
 });
 
 test('a parsed doc keeps one cache entry, replaced when the doc changes', function () {
-    ComponentDocs::remember('docs-test', 'v1', fn () => 'first');
+    Markdown::remember('docs-test', 'v1', fn () => 'first');
 
-    expect(ComponentDocs::remember('docs-test', 'v1', fn () => 'again'))->toBe('first')
-        ->and(ComponentDocs::remember('docs-test', 'v2', fn () => 'second'))->toBe('second')
+    expect(Markdown::remember('docs-test', 'v1', fn () => 'again'))->toBe('first')
+        ->and(Markdown::remember('docs-test', 'v2', fn () => 'second'))->toBe('second')
         ->and(Cache::get('docs-test'))->toBe(['version' => 'v2', 'value' => 'second']);
 });

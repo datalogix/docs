@@ -1,8 +1,10 @@
 <?php
 
 use App\Packages\Tallkit\Showcase;
+use App\Support\DocSearch;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Support\Facades\Exceptions;
+use Illuminate\Support\Str;
 
 // Migrates only in the tests that touch the database.
 uses(LazilyRefreshDatabase::class);
@@ -17,8 +19,17 @@ test('every component page renders, with its live doc examples', function () {
     Exceptions::fake();
     $this->seed();
 
+    $sections = collect(DocSearch::sections('tallkit'))->pluck('href')->groupBy(fn (string $href) => Str::before($href, '#'));
+
     foreach (Showcase::slugs() as $slug) {
-        expect($this->get('/components/'.$slug)->status())->toBe(200, $slug);
+        $response = $this->get('/components/'.$slug);
+
+        expect($response->status())->toBe(200, $slug);
+
+        // Where the search's results open.
+        foreach ($sections->get('/components/'.$slug, collect())->filter(fn (string $href) => str_contains($href, '#')) as $href) {
+            expect(str_contains($response->getContent(), 'id="'.Str::after($href, '#').'"'))->toBeTrue($href);
+        }
     }
 
     Exceptions::assertNothingReported();

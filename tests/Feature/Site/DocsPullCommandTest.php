@@ -148,12 +148,12 @@ test('an unknown product fails', function () {
 });
 
 test('without a product it pulls TALLKit\'s docs too', function () {
-    config(['app.tallkit_docs' => storage_path('framework/testing/pulled-tallkit')]);
+    config(['products.tallkit.docs' => storage_path('framework/testing/pulled-tallkit')]);
     Http::fake(['*' => Http::response('', 500)]);
 
     try {
         $this->artisan('docs:pull', ['--soft' => true])
-            ->expectsOutputToContain('GitHub answered 500 for the ref [main].')
+            ->expectsOutputToContain('GitHub answered 500 for datalogix/tallkit [main].')
             ->expectsOutputToContain('GitHub answered 500 for datalogix/laravel-datatable [main].')
             ->assertSuccessful();
     } finally {

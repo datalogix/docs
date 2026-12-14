@@ -138,7 +138,7 @@ test('the product of a page is the one claiming its host, none for the page list
     expect(Products::current())->toBe($product);
 })->with([
     ['http://tallkit.test/', 'tallkit'],
-    ['https://TALLKIT.on-forge.com/', 'tallkit'],
+    ['https://TALLKIT.datalogix.com.br/', 'tallkit'],
     ['https://laravel-datatable.datalogix.com.br/docs/tables', 'laravel-datatable'],
     ['http://docs.test/', null],
 ]);

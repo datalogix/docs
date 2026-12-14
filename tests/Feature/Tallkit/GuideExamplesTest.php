@@ -7,7 +7,7 @@ beforeEach(function () {
     $this->folder = storage_path('framework/testing/tallkit-guides');
     File::deleteDirectory($this->folder);
     File::ensureDirectoryExists($this->folder);
-    config(['app.tallkit_docs' => $this->folder]);
+    config(['products.tallkit.docs' => $this->folder]);
 });
 
 afterEach(fn () => File::deleteDirectory($this->folder));

@@ -41,7 +41,7 @@ test('a product with a home of its own shows it, linking to its guides', functio
 });
 
 test('a product without a home of its own goes to its first page', function () {
-    config(['products.laravel-datatable.home' => false, 'products.laravel-datatable.routes' => null]);
+    config(['products.laravel-datatable.routes' => null]);
     app('router')->setRoutes(new RouteCollection);
     require base_path('routes/web.php');
 
@@ -60,7 +60,7 @@ test('a product without docs has no home', function () {
 
 test('every public domain of a product answers, and any other host is TALLKit', function () {
     $this->get('https://laravel-datatable.datalogix.com.br/docs/installation')->assertOk()->assertSee('Laravel Datatable');
-    $this->get('http://tallkit-site.test/docs/installation')->assertOk()->assertSee('TALLKit');
+    $this->get('http://tallkit.test/docs/installation')->assertOk()->assertSee('TALLKit');
 });
 
 test('any host no package claims lists every package, linking each to its site', function () {
@@ -88,4 +88,20 @@ test('every page can switch package, and go back to the list when its address is
     expect($this->get('/docs/installation')->assertOk()->getContent())
         ->toContain('href="http://laravel-datatable.test"')
         ->not->toContain('All packages');
+});
+
+test('a page links to its public address and to its doc on GitHub', function () {
+    $html = $this->get('http://laravel-datatable.test/docs/installation')->assertOk()->getContent();
+
+    expect($html)->toMatch('#rel="canonical"\s+href="https://laravel-datatable\.datalogix\.com\.br/docs/installation"#')
+        ->toContain('href="https://github.com/datalogix/laravel-datatable/edit/main/docs/installation.md"');
+});
+
+test('the sitemap lists the pages of the product on its public domain', function () {
+    $this->get('http://laravel-datatable.test/sitemap.xml')
+        ->assertOk()
+        ->assertHeader('Content-Type', 'application/xml')
+        ->assertSee('<loc>https://laravel-datatable.datalogix.com.br/</loc>', false)
+        ->assertSee('<loc>https://laravel-datatable.datalogix.com.br/docs/installation</loc>', false)
+        ->assertDontSee('tallkit');
 });

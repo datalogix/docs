@@ -2,9 +2,10 @@
 @import '../../vendor/datalogix/tallkit/resources/css/tallkit.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-/* Classes written only in the docs' examples, which the pages render live (tallkit:docs runs before the build) */
-@source '../../vendor/datalogix/tallkit/docs/*.md';
-@source '../../storage/app/tallkit-docs/*.md';
+/* Classes written only in the docs' examples, which the pages render live (docs:pull runs before the build).
+   Whole folders, not globs: in storage/app, ignored by Git, a glob does not reach the subfolders. */
+@source '../../vendor/datalogix/tallkit/docs';
+@source '../../storage/app/docs/tallkit';
 /* Laravel Datatable: its views and classes (literal Tailwind classes) for the live examples of its docs. */
 @source '../../vendor/datalogix/laravel-datatable/resources/views/**/*.blade.php';
 @source '../../vendor/datalogix/laravel-datatable/src/**/*.php';
