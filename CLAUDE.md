@@ -3,7 +3,8 @@
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 One Laravel 12 app (PHP 8.4, Livewire 4, Tailwind 4) that serves the documentation of every Datalogix
-package, each on its own subdomain (`https://<package>.datalogix.com.br`). The docs are written in the
+package, each on its own subdomain (`https://<package>.datalogix.com.br`) and also under its name on any
+other host (`https://datalogix.com.br/<package>`). The docs are written in the
 `docs/` folder of each package's repository and downloaded here. `README.md` has the step by step to
 add a package.
 
@@ -57,13 +58,18 @@ checked in its own repository, before a release, with the `visual-test` skill th
   it is: a new difference is a new method there, with the default of every package.
 - **Routes**: `routes/web.php` registers each package's routes under `Route::domain`: its
   `routes/packages/<package>.php`, else `routes/docs.php`, its guides. Either is loaded once per domain with `$key` the
-  package's key, so its routes carry no names. On a host no package claims, `/` lists every package
-  (`site/hub.blade.php`) and each of a package's `paths` redirects 301 to its domain. `HUB_URL` makes the
-  package switcher at the top of every page link to the list.
+  package's key and `$base` what its paths start with, so its routes carry no names. The package
+  switcher links to the list (`Products::listUrl()`): `APP_URL` on a package's domain, `/` under `/<package>`.
+- **Two addresses**: on a host no package claims, `/` lists every package (`site/hub.blade.php`) and the same
+  route files answer under `/<package>`, each of its `paths` redirecting 301 there; on a package's domain,
+  `/<package>` goes to that package's domain (`RedirectToPackageDomain`). Every link of a site is made with
+  `Site::href('/docs/x')`, which adds the prefix (`Products::base()`), never written as a fixed path; what
+  keeps links in a cache has the base in its key. What the live examples fetch is at a fixed address on every
+  host (`routes/packages/<package>-examples.php`, loaded by the package's service provider).
 - **Pages**: `/docs/<slug>` is the package's `<slug>.md`, at the root of its `docs/` or one subfolder down,
   found by name (`App\Support\DocFiles`), read by `ProductDocs::guide()`, turned into HTML by `App\Support\Markdown` and shown by
   `site/product-guide`. `/` goes to the first page, unless the package has routes of its own.
-- **Every page** has a canonical link on the package's public domain (its first) and, when it comes from a
+- **Every page** has a canonical link on the package's public domain (its first), on both addresses, and, when it comes from a
   doc, an "Edit this page" link to its file on GitHub. `/sitemap.xml` lists the pages of the package.
 - **Search** (⌘K, `App\Livewire\SiteSearch`): the menu while it is empty, then the sections of the package's
   docs holding every word typed (`App\Support\DocSearch`, an index of the Markdown files cached by their
@@ -71,9 +77,10 @@ checked in its own repository, before a release, with the `visual-test` skill th
 - **Menu**: the package's `docs/README.md`, each `## ` a group, each `- [Label](slug.md): text` a page.
   Without it, every doc A-Z.
 - **Links**: between a package's docs they stay relative; a GitHub link to another package's doc goes to
-  that package's site, on the same kind of host as the page (`.test` links to `.test`).
-- **Frame**: `x-site.shell`, `x-site.docs` and `x-site.logo` take the package of the request's host
-  (`Products::current()`).
+  that package's site, on the same kind of host as the page (`.test` links to `.test`, `/<package>` to
+  `/<package>`).
+- **Frame**: `x-site.shell`, `x-site.docs` and `x-site.logo` take the package of the page
+  (`Products::current()`: the one of the host, else of the path).
 - **Live examples**: a ` ```php live ` block of a guide shows as code, and runs when the package has
   a runner (`App\Packages\<Package>\LiveExamples`, an `App\Support\LiveExamples`) that returns a Livewire component for it. The
   blocks come from the package's repository and run here as code: only trusted repositories get a

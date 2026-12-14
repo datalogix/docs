@@ -18,6 +18,17 @@ class Site
     public function __construct(public readonly string $key, protected readonly array $product) {}
 
     /**
+     * The link to a path of its site, which starts with `/<package>` on a host no package claims. Every link
+     * of the site goes through here.
+     */
+    public function href(string $path): string
+    {
+        $base = Products::base($this->key);
+
+        return $path === '/' && $base !== '' ? $base : $base.$path;
+    }
+
+    /**
      * The folder its docs are read from.
      */
     public function folder(): string
@@ -55,7 +66,7 @@ class Site
      */
     public function pages(): array
     {
-        return isset($this->product['routes']) ? ['/'] : [];
+        return isset($this->product['routes']) ? [$this->href('/')] : [];
     }
 
     /**
@@ -63,7 +74,7 @@ class Site
      */
     public function home(): string
     {
-        return isset($this->product['routes']) ? '/' : $this->firstGuide();
+        return isset($this->product['routes']) ? $this->href('/') : $this->firstGuide();
     }
 
     /**
@@ -113,7 +124,7 @@ class Site
      */
     public function docUrl(string $slug, string $anchor = ''): string
     {
-        return '/docs/'.$slug.$anchor;
+        return $this->href('/docs/'.$slug.$anchor);
     }
 
     /**
@@ -146,6 +157,6 @@ class Site
 
     protected function firstGuide(): string
     {
-        return ProductDocs::firstHref($this->key) ?? '/';
+        return ProductDocs::firstHref($this->key) ?? $this->href('/');
     }
 }

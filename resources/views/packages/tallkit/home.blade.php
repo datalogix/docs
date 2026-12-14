@@ -1,4 +1,5 @@
 @php
+    $site = \App\Support\Products::site('tallkit');
     $count = \App\Packages\Tallkit\Showcase::components()->count();
     $categories = \App\Packages\Tallkit\Showcase::components()->groupBy('category');
     $features = [
@@ -22,7 +23,7 @@
         <div class="pointer-events-none absolute inset-x-0 -top-40 -z-10 h-[36rem] bg-[radial-gradient(60%_50%_at_50%_0%,--theme(--color-sky-200/60%),transparent)] dark:bg-[radial-gradient(60%_50%_at_50%_0%,--theme(--color-sky-500/15%),transparent)]"></div>
 
         <div class="mx-auto grid max-w-5xl justify-items-center gap-8 px-4 pt-20 pb-16 text-center sm:px-6 sm:pt-28 lg:px-8">
-            <a href="/components" wire:navigate class="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-sm text-zinc-600 ring-1 ring-zinc-950/10 transition hover:ring-zinc-950/20 dark:bg-white/5 dark:text-zinc-300 dark:ring-white/10">
+            <a href="{{ $site->href('/components') }}" wire:navigate class="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-sm text-zinc-600 ring-1 ring-zinc-950/10 transition hover:ring-zinc-950/20 dark:bg-white/5 dark:text-zinc-300 dark:ring-white/10">
                 <span class="size-1.5 rounded-full bg-emerald-500"></span>
                 {{ $count }} components for Laravel 12 and 13, Livewire 4 and Tailwind 4
                 <tk:icon name="mdi:arrow-right" class="size-4" />
@@ -37,8 +38,8 @@
             </p>
 
             <div class="flex flex-wrap justify-center gap-3">
-                <tk:button href="/docs/introduction" variant="inverse" size="lg" icon-trailing="mdi:arrow-right">Get started</tk:button>
-                <tk:button href="/components" variant="outline" size="lg">Browse components</tk:button>
+                <tk:button :href="$site->href('/docs/introduction')" variant="inverse" size="lg" icon-trailing="mdi:arrow-right">Get started</tk:button>
+                <tk:button :href="$site->href('/components')" variant="outline" size="lg">Browse components</tk:button>
             </div>
 
             <div class="flex items-center gap-3 rounded-xl bg-white py-2 ps-4 pe-2 font-mono text-sm text-zinc-800 shadow-sm ring-1 ring-zinc-950/10 dark:bg-zinc-900 dark:text-zinc-300 dark:shadow-lg dark:ring-white/10">
@@ -139,7 +140,7 @@
                 The label comes from the name, the error from the validation bag and the value from <code class="font-mono text-base">wire:model</code>. Icons, help text, a clear button or a copy button are one attribute away.
             </p>
             <div>
-                <tk:button href="/components/input" variant="ghost" icon-trailing="mdi:arrow-right" class="-ms-3">See the input docs</tk:button>
+                <tk:button :href="$site->href('/components/input')" variant="ghost" icon-trailing="mdi:arrow-right" class="-ms-3">See the input docs</tk:button>
             </div>
         </div>
 
@@ -159,7 +160,7 @@
                 <h2 class="text-3xl font-semibold tracking-tight text-zinc-950 dark:text-white">Browse by category</h2>
                 <p class="text-lg text-zinc-600 dark:text-zinc-400">From a badge to a full calendar.</p>
             </div>
-            <tk:button href="/components" variant="outline" icon-trailing="mdi:arrow-right">All components</tk:button>
+            <tk:button :href="$site->href('/components')" variant="outline" icon-trailing="mdi:arrow-right">All components</tk:button>
         </div>
 
         <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -190,7 +191,7 @@
             <h2 class="text-3xl font-semibold tracking-tight text-zinc-950 sm:text-4xl dark:text-white">Ready to build?</h2>
             <p class="max-w-xl text-lg text-zinc-600 dark:text-zinc-400">Install the package, import the stylesheet and start writing <code class="font-mono text-base text-zinc-800 dark:text-zinc-200">&lt;tk:...&gt;</code> tags.</p>
             <div class="flex flex-wrap justify-center gap-3">
-                <tk:button href="/docs/installation" variant="inverse" size="lg">Installation guide</tk:button>
+                <tk:button :href="$site->href('/docs/installation')" variant="inverse" size="lg">Installation guide</tk:button>
                 <tk:button href="https://github.com/datalogix/tallkit" external variant="outline" size="lg" icon="mdi:github">Star on GitHub</tk:button>
             </div>
         </div>

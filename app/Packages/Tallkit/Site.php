@@ -27,7 +27,7 @@ class Site extends BaseSite
 
     public function pages(): array
     {
-        return ['/', '/components'];
+        return [$this->href('/'), $this->href('/components')];
     }
 
     public function title(): string
@@ -37,7 +37,7 @@ class Site extends BaseSite
 
     public function links(): array
     {
-        return ['Docs' => '/docs/introduction', 'Components' => '/components'];
+        return ['Docs' => $this->href('/docs/introduction'), 'Components' => $this->href('/components')];
     }
 
     public function logo(): string
@@ -86,6 +86,6 @@ class Site extends BaseSite
 
     protected function isComponent(string $href): bool
     {
-        return str_starts_with($href, '/components/');
+        return str_starts_with($href, $this->href('/components/'));
     }
 }

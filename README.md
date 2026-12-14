@@ -141,6 +141,34 @@ MY_PACKAGE_DOCS_PATH=../my-package/docs
 | `php artisan docs:pull` | Downloads the docs of every package, or of one: `docs:pull <package>` |
 | `php artisan schedule:work` | Runs the scheduled tasks, such as the hourly docs pull |
 
+### Database in production
+
+The live examples list sample data from the database, which also holds the sessions, the cache and the queue by default.
+SQLite is enough.
+
+1. In `.env`, set `DB_DATABASE` to a file outside the release folder, so a deploy does not replace it, and create it
+   empty:
+
+   ```bash
+   DB_CONNECTION=sqlite
+   DB_DATABASE=/path/kept/between/deploys/database.sqlite
+   ```
+
+2. Add to the deploy script, after `composer install`:
+
+   ```bash
+   php artisan migrate --force
+   php artisan laravel-datatable:reset-posts  # the sample posts, and their authors when there are no users
+   ```
+
+3. Run the scheduler every minute with cron. Visitors change the sample posts, and it puts them back every hour:
+
+   ```bash
+   * * * * * cd /path/to/the/app && php artisan schedule:run >> /dev/null 2>&1
+   ```
+
+Do not run `db:seed` or `migrate --seed` in production: they create fake users with Faker, a development dependency.
+
 The architecture and the conventions are in [CLAUDE.md](CLAUDE.md).
 
 ## License

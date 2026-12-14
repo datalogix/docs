@@ -63,19 +63,19 @@ test('every public domain of a product answers, and any other host is TALLKit', 
     $this->get('http://tallkit.test/docs/installation')->assertOk()->assertSee('TALLKit');
 });
 
-test('any host no package claims lists every package, linking each to its site', function () {
+test('any host no package claims lists every package, linking each to its path there', function () {
     $this->get('http://docs.test/')
         ->assertOk()
         ->assertSee('Datalogix packages')
-        ->assertSee('href="http://tallkit.test"', false)
-        ->assertSee('href="http://laravel-datatable.test"', false)
+        ->assertSee('href="/tallkit"', false)
+        ->assertSee('href="/laravel-datatable"', false)
         ->assertSee('composer require datalogix/laravel-datatable');
 
     $this->get('http://docs.test/docs/introduction')->assertNotFound();
 });
 
-test('every page can switch package, and go back to the list when its address is set', function () {
-    config(['app.hub_url' => 'http://docs.test']);
+test('every page can switch package, and go back to the list unless the app\'s address is a product\'s', function () {
+    config(['app.url' => 'http://docs.test']);
 
     $html = $this->get('http://laravel-datatable.test/docs/introduction')->assertOk()->getContent();
 
@@ -83,7 +83,7 @@ test('every page can switch package, and go back to the list when its address is
         ->toContain('href="http://tallkit.test"')
         ->toContain('href="http://docs.test"');
 
-    config(['app.hub_url' => null]);
+    config(['app.url' => 'http://tallkit.test']);
 
     expect($this->get('/docs/installation')->assertOk()->getContent())
         ->toContain('href="http://laravel-datatable.test"')
@@ -104,4 +104,44 @@ test('the sitemap lists the pages of the product on its public domain', function
         ->assertSee('<loc>https://laravel-datatable.datalogix.com.br/</loc>', false)
         ->assertSee('<loc>https://laravel-datatable.datalogix.com.br/docs/installation</loc>', false)
         ->assertDontSee('tallkit');
+});
+
+test('on a host no package claims, a product answers under its name and keeps its links there', function () {
+    $this->get('http://docs.test/laravel-datatable')->assertOk()->assertSee('href="/laravel-datatable/docs/column-types"', false);
+    $this->get('http://docs.test/laravel-datatable/docs')->assertRedirect('/laravel-datatable/docs/introduction');
+    $this->get('http://docs.test/laravel-datatable/docs/missing')->assertNotFound();
+
+    $html = $this->get('http://docs.test/laravel-datatable/docs/introduction')->assertOk()->getContent();
+
+    expect($html)->toContain('<title>Introduction · Laravel Datatable</title>')
+        ->toContain('href="/laravel-datatable/docs/installation#package"')
+        ->toContain('href="/tallkit"')
+        ->toMatch('#rel="canonical"\s+href="https://laravel-datatable\.datalogix\.com\.br/docs/introduction"#')
+        ->not->toContain('href="/docs/');
+});
+
+test('the same page read on both addresses has the links of each', function () {
+    foreach (['http://laravel-datatable.test' => '', 'http://docs.test/laravel-datatable' => '/laravel-datatable', 'https://laravel-datatable.datalogix.com.br' => ''] as $address => $base) {
+        expect($this->get($address.'/docs/introduction')->assertOk()->getContent())
+            ->toContain('href="'.$base.'/docs/installation#package"')
+            ->toContain('href="'.$base.'/docs/installation"');
+    }
+});
+
+test('the other names of a product go to its path, and its path on a package domain to its domain', function (string $url, string $target) {
+    $this->get($url)->assertStatus(301)->assertRedirect($target);
+})->with([
+    ['http://docs.test/datatable', 'http://docs.test/laravel-datatable'],
+    ['http://docs.test/datatable/docs/installation?a=1', 'http://docs.test/laravel-datatable/docs/installation?a=1'],
+    ['http://tallkit.test/tallkit/docs/installation?a=1', 'http://tallkit.test/docs/installation?a=1'],
+    ['http://tallkit.test/laravel-datatable', 'http://laravel-datatable.test'],
+]);
+
+test('on a host no package claims, a page goes back to the list at its root', function () {
+    config(['app.url' => 'http://other.test']);
+
+    expect($this->get('http://docs.test/laravel-datatable/docs/introduction')->assertOk()->getContent())
+        ->toContain('All packages')
+        ->toContain('href="/"')
+        ->not->toContain('href="http://other.test"');
 });

@@ -1,4 +1,4 @@
-{{-- The page listing every package (config/products.php): shown on any host no package claims. --}}
+{{-- The page listing every package (config/products.php): shown at the root of any host no package claims, each linking to its path there. --}}
 <x-site.shell title="Packages" description="Documentation of the Datalogix packages for Laravel.">
     <div class="mx-auto max-w-5xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
         <header class="grid max-w-2xl gap-4">

@@ -109,7 +109,7 @@ class DocSearch
 
         $version = md5(filemtime(__FILE__).$pages->map(fn (string $href, string $label) => $label.$href.File::lastModified(ProductDocs::path($product, basename($href))))->implode('|'));
 
-        return Markdown::remember('doc-search:'.$product, $version, fn () => $pages
+        return Markdown::remember('doc-search:'.Products::base($product).$product, $version, fn () => $pages
             ->flatMap(fn (string $href, string $label) => static::read($site, $href, $label, File::get(ProductDocs::path($product, basename($href)))))
             ->all());
     }

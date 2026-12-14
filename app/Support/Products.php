@@ -32,25 +32,77 @@ class Products
     }
 
     /**
-     * The product of the request's host, or null on the page that lists them all.
+     * The product of the page: the one of the request's host or, on a host no product claims, of its path
+     * (`/tallkit/docs/installation`). Null on the page that lists them all.
      */
     public static function current(): ?string
     {
-        $host = Str::lower(request()->getHost());
+        $segment = (string) request()->segment(1);
+
+        return static::ofHost() ?? (static::get($segment) === null ? null : $segment);
+    }
+
+    /**
+     * The product claiming a host (the request's by default), null when none does.
+     */
+    public static function ofHost(?string $host = null): ?string
+    {
+        $host = Str::lower($host ?? request()->getHost());
 
         return static::all()->search(fn (array $product) => in_array($host, array_map(Str::lower(...), $product['domains'] ?? []), true)) ?: null;
     }
 
     /**
-     * The address of a product: the domain of the same kind as the request's (a `.test` page links to the
-     * `.test` domain), its public one otherwise, with the request's scheme and port on a local one.
+     * The page that lists every product, seen from a page of one: the root of a host no product claims, else
+     * the app's own address (APP_URL). Null when that is a product's domain, which has no list.
+     */
+    public static function listUrl(): ?string
+    {
+        if (static::ofHost() === null) {
+            return '/';
+        }
+
+        $url = (string) config('app.url');
+        $host = parse_url($url, PHP_URL_HOST);
+
+        return $host && static::ofHost($host) === null ? $url : null;
+    }
+
+    /**
+     * What the paths of a product start with: nothing on its own domain, `/<product>` on a host no product
+     * claims, where they all live side by side.
+     */
+    public static function base(string $key): string
+    {
+        return static::ofHost() === null ? '/'.$key : '';
+    }
+
+    /**
+     * The address of a product, seen from the request's host: its path on a host no product claims, else
+     * its domain.
      */
     public static function url(string $key): ?string
+    {
+        $origin = static::origin($key);
+
+        return $origin === null ? null : $origin.static::base($key);
+    }
+
+    /**
+     * What comes before the paths of a product (its Site's links, which have their base): nothing on a host
+     * no product claims. Else the domain of the same kind as the request's (a `.test` page links to the
+     * `.test` domain), its public one otherwise, with the request's scheme and port on a local one.
+     */
+    public static function origin(string $key): ?string
     {
         $domains = static::get($key)['domains'] ?? [];
 
         if ($domains === []) {
             return null;
+        }
+
+        if (static::ofHost() === null) {
+            return '';
         }
 
         $request = request();
