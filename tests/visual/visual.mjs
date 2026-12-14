@@ -2,7 +2,8 @@
 // From the site root: node tests/visual/browser.mjs http://tallkit-site.test/ tests/visual/visual.mjs
 // Env: VISUAL_ONLY=button,modal (pages to run), VISUAL_FROM=modal (resume from that page, in name order),
 // VISUAL_BASELINE=1 (save the shots as the baseline).
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -16,16 +17,18 @@ const VARIANTS = [
     { name: 'rtl', width: 1280, height: 900, scheme: 'light', mobile: false, dir: 'rtl' }
 ]
 
-// Pages are the component pages (one per file in resources/views/pages, at /components/<name>) plus the
-// site pages: `home` (/) and `index` (/components).
+// Pages are the component pages (one per doc with a Usage section, Showcase::slugs(), at /components/<name>) plus
+// the site pages: `home` (/) and `index` (/components).
 const only = process.env.VISUAL_ONLY?.split(',').filter(Boolean)
 const path = (name) => ({ home: '/', index: '/components' })[name] ?? `/components/${name}`
 const pages = [
     'home',
     'index',
-    ...readdirSync(join(APP, 'resources/views/pages'))
-        .filter((file) => file.endsWith('.blade.php'))
-        .map((file) => file.slice(0, -'.blade.php'.length))
+    ...execFileSync('php', ['artisan', 'tinker', '--execute', "echo App\\Packages\\Tallkit\\Showcase::slugs()->implode(',');"], { cwd: APP })
+        .toString()
+        .trim()
+        .split(',')
+        .filter(Boolean)
 ]
     .filter((name) => !only || only.includes(name))
     .filter((name) => !process.env.VISUAL_FROM || name >= process.env.VISUAL_FROM)

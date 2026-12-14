@@ -11,7 +11,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // GitHub signs its calls instead (GithubWebhookController).
+        $middleware->validateCsrfTokens(except: ['webhooks/github']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

@@ -1,783 +1,790 @@
 {
-    "measured_at": "2026-11-30",
+    "measured_at": "2026-12-09",
     "blaze": "v1.0.21",
     "php": "8.4.28",
     "laravel": "v13.44.1",
     "components": [
         {
             "component": "accordion",
-            "blade_ms": 0.909,
-            "blaze_ms": 0.5596,
+            "blade_ms": 0.9175,
+            "blaze_ms": 0.5351,
             "same_html": true,
             "template": "<tk:accordion>\n    <tk:accordion.item\n        label=\"Billing\"\n        expanded\n    >\n        Your invoices are issued on the first day of each month.\n    </tk:accordion.item>\n\n    <tk:accordion.item label=\"Shipping\">Orders leave the warehouse within two business days.</tk:accordion.item>\n</tk:accordion>"
         },
         {
             "component": "address",
-            "blade_ms": 3.7831,
-            "blaze_ms": 2.5562,
+            "blade_ms": 3.8173,
+            "blaze_ms": 2.5421,
             "same_html": true,
             "template": "<tk:address.form />"
         },
         {
             "component": "alert",
-            "blade_ms": 0.5395,
-            "blaze_ms": 0.2992,
+            "blade_ms": 0.5439,
+            "blaze_ms": 0.3008,
             "same_html": true,
             "template": "<tk:alert\n    type=\"success\"\n    title=\"Profile saved\"\n    message=\"Your changes are live.\"\n/>"
         },
         {
             "component": "apexcharts",
-            "blade_ms": 0.5755,
-            "blaze_ms": 0.3247,
+            "blade_ms": 0.5898,
+            "blaze_ms": 0.3265,
             "same_html": true,
             "template": "<tk:apexcharts\n    :options=\"[\n        'chart' => ['type' => 'bar', 'height' => 300],\n        'series' => [['name' => 'Sales', 'data' => [30, 40, 45]]],\n        'xaxis' => ['categories' => ['Jan', 'Feb', 'Mar']],\n    ]\"\n/>"
         },
         {
             "component": "appearance",
-            "blade_ms": 0.3854,
-            "blaze_ms": 0.2403,
+            "blade_ms": 0.3998,
+            "blaze_ms": 0.2413,
             "same_html": true,
             "template": "<tk:appearance.toggle />"
         },
         {
             "component": "aside",
-            "blade_ms": 0.1122,
-            "blaze_ms": 0.0632,
+            "blade_ms": 0.1151,
+            "blaze_ms": 0.0631,
             "same_html": true,
             "template": "<div class=\"min-h-screen\">\n    <tk:header>Acme</tk:header>\n\n    <tk:main>Article content</tk:main>\n\n    <tk:aside aria-label=\"Related\">Related articles</tk:aside>\n</div>"
         },
         {
             "component": "autocomplete",
-            "blade_ms": 2.0497,
-            "blaze_ms": 1.268,
+            "blade_ms": 2.0684,
+            "blaze_ms": 1.2729,
             "same_html": true,
             "template": "<tk:autocomplete\n    name=\"city\"\n    :options=\"['Recife', 'Rio de Janeiro', 'Rio Branco', 'Salvador']\"\n/>"
         },
         {
             "component": "avatar",
-            "blade_ms": 0.163,
-            "blaze_ms": 0.1057,
+            "blade_ms": 0.1643,
+            "blaze_ms": 0.1063,
             "same_html": true,
             "template": "<tk:avatar name=\"Ada Lovelace\" />"
         },
         {
             "component": "badge",
-            "blade_ms": 0.1965,
-            "blaze_ms": 0.1375,
+            "blade_ms": 0.1941,
+            "blaze_ms": 0.1383,
             "same_html": true,
             "template": "<tk:badge>New</tk:badge>"
         },
         {
             "component": "brand",
-            "blade_ms": 0.373,
-            "blaze_ms": 0.2306,
+            "blade_ms": 0.3813,
+            "blaze_ms": 0.2363,
             "same_html": true,
             "template": "<tk:brand />"
         },
         {
             "component": "breadcrumb",
-            "blade_ms": 1.022,
-            "blaze_ms": 0.7449,
+            "blade_ms": 1.053,
+            "blaze_ms": 0.7543,
             "same_html": true,
             "template": "<tk:breadcrumb>\n    <tk:breadcrumb.item href=\"/\">Home</tk:breadcrumb.item>\n    <tk:breadcrumb.item href=\"/orders\">Orders</tk:breadcrumb.item>\n    <tk:breadcrumb.item aria-current=\"page\">Order #1042</tk:breadcrumb.item>\n</tk:breadcrumb>"
         },
         {
             "component": "button",
-            "blade_ms": 0.1607,
-            "blaze_ms": 0.0942,
+            "blade_ms": 0.1676,
+            "blaze_ms": 0.0949,
             "same_html": true,
             "template": "<tk:button>Save</tk:button>"
         },
         {
             "component": "calendar",
-            "blade_ms": 0.8973,
-            "blaze_ms": 0.5968,
+            "blade_ms": 0.9195,
+            "blaze_ms": 0.6034,
             "same_html": true,
             "template": "<tk:calendar name=\"date\" />"
         },
         {
             "component": "card",
-            "blade_ms": 0.6299,
-            "blaze_ms": 0.3383,
+            "blade_ms": 0.6231,
+            "blaze_ms": 0.3344,
             "same_html": true,
             "template": "<tk:card\n    title=\"Invoices\"\n    subtitle=\"Last 30 days\"\n>\n    12 invoices, 3 overdue.\n</tk:card>"
         },
         {
             "component": "carousel",
-            "blade_ms": 0.9562,
-            "blaze_ms": 0.643,
+            "blade_ms": 0.974,
+            "blaze_ms": 0.6271,
             "same_html": true,
             "template": "<tk:carousel\n    :slides=\"[\n        'https://picsum.photos/id/10/600/300',\n        'https://picsum.photos/id/11/600/300',\n        'https://picsum.photos/id/12/600/300',\n    ]\"\n/>"
         },
         {
             "component": "chart",
-            "blade_ms": 0.5659,
-            "blaze_ms": 0.319,
+            "blade_ms": 0.5692,
+            "blaze_ms": 0.3216,
             "same_html": true,
             "template": "<tk:chart\n    library=\"chartjs\"\n    :options=\"[\n        'type' => 'bar',\n        'data' => [\n            'labels' => ['Jan', 'Feb', 'Mar'],\n            'datasets' => [['label' => 'Sales', 'data' => [30, 40, 45]]],\n        ],\n    ]\"\n/>"
         },
         {
             "component": "chartjs",
-            "blade_ms": 0.5983,
-            "blaze_ms": 0.326,
+            "blade_ms": 0.5867,
+            "blaze_ms": 0.3286,
             "same_html": true,
             "template": "<tk:chartjs\n    :options=\"[\n        'type' => 'bar',\n        'data' => [\n            'labels' => ['Jan', 'Feb', 'Mar'],\n            'datasets' => [['label' => 'Sales', 'data' => [30, 40, 45]]],\n        ],\n    ]\"\n/>"
         },
         {
             "component": "checkbox",
-            "blade_ms": 0.5017,
-            "blaze_ms": 0.3158,
+            "blade_ms": 0.476,
+            "blaze_ms": 0.3184,
             "same_html": true,
             "template": "<tk:checkbox name=\"remember\" />"
         },
         {
             "component": "clearable",
-            "blade_ms": 0.8321,
-            "blaze_ms": 0.5241,
+            "blade_ms": 0.808,
+            "blaze_ms": 0.5227,
             "same_html": true,
             "template": "<tk:input\n    name=\"search\"\n    placeholder=\"Search...\"\n    clearable\n/>"
         },
         {
             "component": "code",
-            "blade_ms": 0.6132,
-            "blaze_ms": 0.3411,
+            "blade_ms": 0.6129,
+            "blaze_ms": 0.3461,
             "same_html": true,
             "template": "<tk:code\n    :code=\"$snippet\"\n    language=\"php\"\n/>"
         },
         {
             "component": "color-picker",
-            "blade_ms": 1.4931,
-            "blaze_ms": 0.8819,
+            "blade_ms": 1.4863,
+            "blaze_ms": 0.8892,
             "same_html": true,
             "template": "<tk:color-picker\n    name=\"color\"\n    label=\"Color\"\n/>"
         },
         {
             "component": "combobox",
-            "blade_ms": 2.3728,
-            "blaze_ms": 1.523,
+            "blade_ms": 2.4261,
+            "blaze_ms": 1.5132,
             "same_html": true,
             "template": "<tk:combobox\n    name=\"fruit\"\n    :options=\"['a' => 'Apple', 'b' => 'Banana', 'c' => 'Cherry']\"\n/>"
         },
         {
             "component": "command",
-            "blade_ms": 2.4157,
-            "blaze_ms": 1.5081,
+            "blade_ms": 2.4246,
+            "blaze_ms": 1.4441,
             "same_html": true,
-            "template": "<tk:command label=\"Commands\">\n    <tk:listbox.item\n        icon=\"mdi:plus\"\n        wire:click=\"createInvoice\"\n    >\n        New invoice\n    </tk:listbox.item>\n    <tk:listbox.item\n        icon=\"mdi:user\"\n        wire:click=\"inviteMember\"\n    >\n        Invite member\n    </tk:listbox.item>\n    <tk:listbox.item\n        icon=\"mdi:settings\"\n        wire:click=\"openSettings\"\n    >\n        Settings\n    </tk:listbox.item>\n</tk:command>"
+            "template": "<tk:command label=\"Commands\">\n    <tk:listbox.item\n        icon=\"mdi:plus\"\n        wire:click=\"createInvoice\"\n    >\n        New invoice\n    </tk:listbox.item>\n    <tk:listbox.item\n        icon=\"mdi:account\"\n        wire:click=\"inviteMember\"\n    >\n        Invite member\n    </tk:listbox.item>\n    <tk:listbox.item\n        icon=\"mdi:cog\"\n        wire:click=\"openSettings\"\n    >\n        Settings\n    </tk:listbox.item>\n</tk:command>"
         },
         {
             "component": "composer",
-            "blade_ms": 0.6663,
-            "blaze_ms": 0.442,
+            "blade_ms": 0.6745,
+            "blaze_ms": 0.4394,
             "same_html": true,
             "template": "<tk:composer\n    name=\"message\"\n    placeholder=\"Write a message...\"\n/>"
         },
         {
             "component": "container",
-            "blade_ms": 0.0253,
-            "blaze_ms": 0.0164,
+            "blade_ms": 0.0254,
+            "blaze_ms": 0.0165,
             "same_html": true,
             "template": "<tk:container>\n    <h1>Invoices</h1>\n    <p>12 invoices, 3 overdue.</p>\n</tk:container>"
         },
         {
             "component": "content",
-            "blade_ms": 0.4849,
-            "blaze_ms": 0.2908,
+            "blade_ms": 0.486,
+            "blaze_ms": 0.2952,
             "same_html": true,
             "template": "<tk:content\n    icon=\"mdi:folder\"\n    title=\"Documents\"\n    description=\"12 files, updated today.\"\n/>"
         },
         {
             "component": "context",
-            "blade_ms": 0.7445,
-            "blaze_ms": 0.4615,
+            "blade_ms": 0.7571,
+            "blaze_ms": 0.4648,
             "same_html": true,
             "template": "<tk:context>\n    <div class=\"grid h-40 place-items-center rounded-lg border border-dashed\">Right-click here</div>\n\n    <tk:menu>\n        <tk:menu.item\n            icon=\"mdi:content-copy\"\n            wire:click=\"copy\"\n        >\n            Copy\n        </tk:menu.item>\n        <tk:menu.item\n            icon=\"mdi:clipboard\"\n            wire:click=\"paste\"\n        >\n            Paste\n        </tk:menu.item>\n    </tk:menu>\n</tk:context>"
         },
         {
             "component": "copyable",
-            "blade_ms": 0.9685,
-            "blaze_ms": 0.6068,
+            "blade_ms": 0.9465,
+            "blaze_ms": 0.6051,
             "same_html": true,
             "template": "<tk:input\n    name=\"api_key\"\n    value=\"pk_live_123\"\n    copyable\n/>"
         },
         {
             "component": "credit-card",
-            "blade_ms": 1.9519,
-            "blaze_ms": 1.3063,
+            "blade_ms": 1.933,
+            "blaze_ms": 1.3052,
             "same_html": true,
             "template": "<form>\n    <tk:credit-card />\n\n    <tk:input\n        name=\"number\"\n        label=\"Card number\"\n        autocomplete=\"cc-number\"\n    />\n    <tk:input\n        name=\"holder\"\n        label=\"Cardholder name\"\n        autocomplete=\"cc-name\"\n    />\n    <tk:input\n        name=\"expiration\"\n        label=\"Expiration\"\n        placeholder=\"MM/YY\"\n        autocomplete=\"cc-exp\"\n    />\n    <tk:input\n        name=\"cvv\"\n        label=\"Security code\"\n        autocomplete=\"cc-csc\"\n    />\n</form>"
         },
         {
             "component": "danger-zone",
-            "blade_ms": 2.4933,
-            "blaze_ms": 1.3986,
+            "blade_ms": 2.4728,
+            "blaze_ms": 1.4018,
             "same_html": true,
             "template": "<tk:danger-zone modal:confirm=\"deleteAccount\" />"
         },
         {
             "component": "data-list",
-            "blade_ms": 1.6082,
-            "blaze_ms": 0.8956,
+            "blade_ms": 1.6219,
+            "blaze_ms": 0.868,
             "same_html": true,
             "template": "<tk:data-list\n    columns=\"2\"\n    :items=\"[\n        'Name' => $patient->name,\n        'Tax id' => $patient->tax_id,\n        'Phone' => $patient->phone,\n        'City' => $patient->city,\n    ]\"\n/>"
         },
         {
             "component": "date-picker",
-            "blade_ms": 2.1428,
-            "blaze_ms": 1.4527,
+            "blade_ms": 2.1644,
+            "blaze_ms": 1.377,
             "same_html": true,
             "template": "<tk:date-picker\n    name=\"date\"\n    label=\"Date\"\n/>"
         },
         {
             "component": "datetime-picker",
-            "blade_ms": 3.6441,
-            "blaze_ms": 2.3541,
+            "blade_ms": 3.7187,
+            "blaze_ms": 2.4178,
             "same_html": true,
             "template": "<tk:datetime-picker\n    wire:model=\"startsAt\"\n    label=\"Starts at\"\n/>"
         },
         {
             "component": "display",
-            "blade_ms": 0.415,
-            "blaze_ms": 0.2724,
+            "blade_ms": 0.4218,
+            "blaze_ms": 0.2679,
             "same_html": true,
             "template": "<tk:display\n    label=\"Total\"\n    value=\"R$ 100,00\"\n/>"
         },
         {
             "component": "dropdown",
-            "blade_ms": 1.3631,
-            "blaze_ms": 0.8323,
+            "blade_ms": 1.3819,
+            "blaze_ms": 0.831,
             "same_html": true,
             "template": "<tk:dropdown>\n    <tk:dropdown.button label=\"Options\" />\n\n    <tk:menu>\n        <tk:menu.item\n            icon=\"mdi:pencil\"\n            wire:click=\"edit\"\n        >\n            Edit\n        </tk:menu.item>\n        <tk:menu.item\n            icon=\"mdi:content-copy\"\n            wire:click=\"duplicate\"\n        >\n            Duplicate\n        </tk:menu.item>\n        <tk:menu.item\n            icon=\"mdi:trash-can\"\n            wire:click=\"delete\"\n        >\n            Delete\n        </tk:menu.item>\n    </tk:menu>\n</tk:dropdown>"
         },
         {
             "component": "echarts",
-            "blade_ms": 0.5946,
-            "blaze_ms": 0.3309,
+            "blade_ms": 0.5971,
+            "blaze_ms": 0.33,
             "same_html": true,
             "template": "<tk:echarts\n    :options=\"[\n        'xAxis' => ['type' => 'category', 'data' => ['Jan', 'Feb', 'Mar']],\n        'yAxis' => ['type' => 'value'],\n        'series' => [['type' => 'bar', 'data' => [30, 40, 45]]],\n    ]\"\n/>"
         },
         {
             "component": "editorjs",
-            "blade_ms": 0.4999,
-            "blaze_ms": 0.354,
+            "blade_ms": 0.5038,
+            "blaze_ms": 0.3502,
             "same_html": true,
             "template": "<tk:editorjs\n    name=\"body\"\n    label=\"Body\"\n/>"
         },
         {
             "component": "element",
-            "blade_ms": 0.1946,
-            "blaze_ms": 0.1323,
+            "blade_ms": 0.1875,
+            "blaze_ms": 0.1306,
             "same_html": true,
             "template": "<tk:element\n    icon=\"mdi:calendar\"\n    label=\"Due tomorrow\"\n    suffix=\"2 tasks\"\n/>"
         },
         {
             "component": "empty",
-            "blade_ms": 0.3603,
-            "blaze_ms": 0.2047,
+            "blade_ms": 0.346,
+            "blaze_ms": 0.1995,
             "same_html": true,
             "template": "<tk:empty />"
         },
         {
             "component": "error",
-            "blade_ms": 0.0278,
+            "blade_ms": 0.0277,
             "blaze_ms": 0.0204,
             "same_html": true,
             "template": "<tk:error name=\"email\" />"
         },
         {
             "component": "fetchable",
-            "blade_ms": 1.0912,
-            "blaze_ms": 0.5858,
+            "blade_ms": 1.0889,
+            "blaze_ms": 0.5924,
             "same_html": true,
             "template": "<tk:fetchable url=\"/api/status\" />"
         },
         {
             "component": "field",
-            "blade_ms": 0.6127,
-            "blaze_ms": 0.3546,
+            "blade_ms": 0.6155,
+            "blaze_ms": 0.3541,
             "same_html": true,
             "template": "<tk:field.wrapper\n    id=\"color\"\n    name=\"color\"\n    label=\"Color\"\n    description=\"Used in the header\"\n    help=\"Any CSS color\"\n>\n    <input\n        id=\"color\"\n        name=\"color\"\n        type=\"color\"\n        aria-describedby=\"color-description color-help\"\n        data-tallkit-control\n        class=\"h-10 w-20\"\n    />\n</tk:field.wrapper>"
         },
         {
             "component": "fieldset",
-            "blade_ms": 1.3489,
-            "blaze_ms": 0.8899,
+            "blade_ms": 1.3614,
+            "blaze_ms": 0.8369,
             "same_html": true,
             "template": "<tk:fieldset\n    label=\"Address\"\n    description=\"Where we ship your order\"\n>\n    <tk:input\n        wire:model=\"street\"\n        label=\"Street\"\n    />\n    <tk:input\n        wire:model=\"city\"\n        label=\"City\"\n    />\n</tk:fieldset>"
         },
         {
             "component": "flag",
-            "blade_ms": 0.096,
-            "blaze_ms": 0.0539,
+            "blade_ms": 0.0944,
+            "blaze_ms": 0.0507,
             "same_html": true,
             "template": "<tk:flag country=\"br\" />"
         },
         {
             "component": "footer",
-            "blade_ms": 0.1267,
-            "blaze_ms": 0.0709,
+            "blade_ms": 0.1284,
+            "blaze_ms": 0.0669,
             "same_html": true,
             "template": "<div class=\"min-h-screen\">\n    <tk:header>Acme</tk:header>\n\n    <tk:main>Page content</tk:main>\n\n    <tk:footer>© 2026 Acme</tk:footer>\n</div>"
         },
         {
             "component": "form",
-            "blade_ms": 1.3566,
-            "blaze_ms": 0.8999,
+            "blade_ms": 1.3777,
+            "blaze_ms": 0.8741,
             "same_html": true,
             "template": "<tk:form wire:submit=\"save\">\n    <tk:input\n        wire:model=\"name\"\n        label=\"Name\"\n    />\n    <tk:input\n        wire:model=\"email\"\n        label=\"Email\"\n    />\n</tk:form>"
         },
         {
             "component": "frappe-charts",
-            "blade_ms": 0.5867,
-            "blaze_ms": 0.3258,
+            "blade_ms": 0.5893,
+            "blaze_ms": 0.3285,
             "same_html": true,
             "template": "<tk:frappe-charts\n    :options=\"[\n        'type' => 'bar',\n        'data' => [\n            'labels' => ['Jan', 'Feb', 'Mar'],\n            'datasets' => [['name' => 'Sales', 'values' => [30, 40, 45]]],\n        ],\n    ]\"\n/>"
         },
         {
             "component": "full-calendar",
-            "blade_ms": 0.5616,
-            "blaze_ms": 0.32,
+            "blade_ms": 0.5867,
+            "blaze_ms": 0.3188,
             "same_html": true,
-            "template": "<tk:full-calendar\n    :options=\"[\n        'initialView' => 'dayGridMonth',\n        'events' => [\n            ['title' => 'Kick-off', 'start' => '2026-10-12'],\n            ['title' => 'Review', 'start' => '2026-10-20T14:00:00', 'end' => '2026-10-20T15:30:00'],\n        ],\n    ]\"\n/>"
+            "template": "<tk:full-calendar\n    :options=\"[\n        'initialView' => 'dayGridMonth',\n        'headerToolbar' => ['start' => 'prev,next', 'center' => 'title'],\n        'events' => [\n            ['title' => 'Kick-off', 'start' => '2026-10-12'],\n            ['title' => 'Review', 'start' => '2026-10-20T14:00:00', 'end' => '2026-10-20T15:30:00'],\n        ],\n    ]\"\n/>"
         },
         {
             "component": "google",
-            "blade_ms": 0.0506,
-            "blaze_ms": 0.0278,
+            "blade_ms": 0.0503,
+            "blaze_ms": 0.0269,
             "same_html": true,
             "template": "<head>\n    <tk:google.fonts\n        :families=\"['Inter:wght@400;600', 'JetBrains+Mono']\"\n        display=\"swap\"\n    />\n    <tk:google.consent />\n    <tk:google.gtag />\n</head>"
         },
         {
             "component": "header",
-            "blade_ms": 0.8734,
-            "blaze_ms": 0.5245,
+            "blade_ms": 0.8837,
+            "blaze_ms": 0.521,
             "same_html": true,
             "template": "<div class=\"min-h-screen\">\n    <tk:header>\n        <tk:brand />\n\n        <tk:appearance.menu class=\"ms-auto\" />\n    </tk:header>\n\n    <tk:main>Page content</tk:main>\n</div>"
         },
         {
             "component": "heading",
-            "blade_ms": 0.1784,
-            "blaze_ms": 0.098,
+            "blade_ms": 0.1806,
+            "blaze_ms": 0.0974,
             "same_html": true,
             "template": "<tk:heading\n    level=\"2\"\n    label=\"Billing\"\n/>"
         },
         {
             "component": "highlightjs",
-            "blade_ms": 0.5528,
-            "blaze_ms": 0.3138,
+            "blade_ms": 0.5647,
+            "blaze_ms": 0.3147,
             "same_html": true,
             "template": "<tk:highlightjs\n    language=\"php\"\n    :code=\"$snippet\"\n/>"
         },
         {
             "component": "html",
-            "blade_ms": 4.3014,
-            "blaze_ms": 2.5143,
+            "blade_ms": 6.2681,
+            "blaze_ms": 3.6613,
             "same_html": true,
             "template": "<tk:html title=\"Dashboard\">\n    <tk:main>Page content</tk:main>\n</tk:html>"
         },
         {
             "component": "icon",
-            "blade_ms": 0.0578,
-            "blaze_ms": 0.0314,
+            "blade_ms": 0.0495,
+            "blaze_ms": 0.0346,
             "same_html": true,
             "template": "<tk:icon name=\"mdi:home\" />"
         },
         {
             "component": "input",
-            "blade_ms": 0.5149,
-            "blaze_ms": 0.324,
+            "blade_ms": 0.4578,
+            "blaze_ms": 0.3064,
             "same_html": true,
             "template": "<tk:input name=\"email\" />"
         },
         {
             "component": "item",
-            "blade_ms": 1.2403,
-            "blaze_ms": 0.6419,
+            "blade_ms": 1.2749,
+            "blaze_ms": 0.6331,
             "same_html": true,
             "template": "<tk:item.group>\n    <tk:item\n        icon=\"mdi:email-outline\"\n        title=\"Email\"\n        description=\"ana@example.com\"\n    >\n        <x-slot:actions>\n            <tk:button size=\"sm\">Change</tk:button>\n        </x-slot:actions>\n    </tk:item>\n    <tk:item\n        icon=\"mdi:lock-outline\"\n        title=\"Password\"\n        description=\"Changed 3 months ago\"\n    />\n</tk:item.group>"
         },
         {
             "component": "kanban",
-            "blade_ms": 1.2051,
-            "blaze_ms": 0.7162,
+            "blade_ms": 1.201,
+            "blaze_ms": 0.703,
             "same_html": false,
             "template": "<tk:kanban x-on:moved=\"$wire.move($event.detail.card, $event.detail.column, $event.detail.position)\">\n    @foreach ($stages as $stage => $tasks)\n        <tk:kanban.column\n            :key=\"$stage\"\n            :heading=\"Str::headline($stage)\"\n            :count=\"count($tasks)\"\n            wire:key=\"column-{{ $stage }}\"\n        >\n            @foreach ($tasks as $task)\n                <tk:kanban.card\n                    :key=\"$task->id\"\n                    wire:key=\"task-{{ $task->id }}\"\n                >\n                    {{ $task->title }}\n                </tk:kanban.card>\n            @endforeach\n        </tk:kanban.column>\n    @endforeach\n</tk:kanban>"
         },
         {
             "component": "kbd",
-            "blade_ms": 0.1372,
-            "blaze_ms": 0.0828,
+            "blade_ms": 0.1375,
+            "blaze_ms": 0.0817,
             "same_html": true,
             "template": "Press <tk:kbd label=\"Ctrl K\" /> to search."
         },
         {
             "component": "label",
-            "blade_ms": 0.1507,
-            "blaze_ms": 0.1058,
+            "blade_ms": 0.1519,
+            "blaze_ms": 0.1038,
             "same_html": true,
             "template": "<tk:label\n    for=\"nickname\"\n    label=\"Nickname\"\n/>\n<input\n    id=\"nickname\"\n    name=\"nickname\"\n/>"
         },
         {
             "component": "layout",
-            "blade_ms": 9.2964,
-            "blaze_ms": 5.6163,
+            "blade_ms": 11.5414,
+            "blaze_ms": 6.741,
             "same_html": true,
             "template": "<tk:html>\n    <tk:layout.sidebar\n        :menu=\"[\n            ['label' => 'Dashboard', 'href' => '/dashboard', 'icon' => 'mdi:view-dashboard'],\n            ['label' => 'Orders', 'href' => '/orders', 'icon' => 'mdi:cart'],\n        ]\"\n        :user-menu=\"[\n            ['label' => 'Profile', 'href' => '/profile'],\n            ['label' => 'Sign out', 'action' => 'logout'],\n        ]\"\n    >\n        {{ $slot }}\n    </tk:layout.sidebar>\n</tk:html>"
         },
         {
             "component": "legend",
-            "blade_ms": 1.1133,
-            "blaze_ms": 0.708,
+            "blade_ms": 1.1217,
+            "blaze_ms": 0.7109,
             "same_html": true,
             "template": "<fieldset>\n    <tk:legend label=\"Shipping address\" />\n\n    <tk:input name=\"street\" />\n    <tk:input name=\"city\" />\n</fieldset>"
         },
         {
             "component": "link",
-            "blade_ms": 0.238,
-            "blaze_ms": 0.1296,
+            "blade_ms": 0.2397,
+            "blaze_ms": 0.1327,
             "same_html": true,
             "template": "Read the\n<tk:link\n    href=\"/terms\"\n    label=\"terms of service\"\n/>\nbefore signing up."
         },
         {
             "component": "list",
             "blade_ms": 0.5924,
-            "blaze_ms": 0.3328,
+            "blaze_ms": 0.3319,
             "same_html": true,
             "template": "<tk:list :items=\"['At least 8 characters', 'One number', 'One symbol']\" />"
         },
         {
             "component": "listbox",
-            "blade_ms": 2.219,
-            "blaze_ms": 1.3498,
+            "blade_ms": 2.2881,
+            "blaze_ms": 1.3689,
             "same_html": true,
             "template": "<tk:listbox label=\"Fruits\">\n    <tk:listbox.item\n        label=\"Apple\"\n        wire:click=\"pick('apple')\"\n    />\n    <tk:listbox.item\n        label=\"Banana\"\n        wire:click=\"pick('banana')\"\n    />\n    <tk:listbox.item\n        label=\"Cherry\"\n        wire:click=\"pick('cherry')\"\n    />\n</tk:listbox>"
         },
         {
             "component": "loadable",
-            "blade_ms": 0.5233,
-            "blaze_ms": 0.3037,
+            "blade_ms": 0.5655,
+            "blaze_ms": 0.2968,
             "same_html": true,
             "template": "<tk:loadable x-init=\"load(async () => { await new Promise((r) => setTimeout(r, 1000)) })\">\n    <p>Loaded!</p>\n</tk:loadable>"
         },
         {
             "component": "loading",
-            "blade_ms": 0.0455,
-            "blaze_ms": 0.0274,
+            "blade_ms": 0.047,
+            "blaze_ms": 0.0269,
             "same_html": true,
             "template": "<tk:loading />"
         },
         {
             "component": "main",
-            "blade_ms": 0.3064,
-            "blaze_ms": 0.1678,
+            "blade_ms": 0.3041,
+            "blaze_ms": 0.1592,
             "same_html": true,
             "template": "<div class=\"min-h-screen\">\n    <tk:header>Acme</tk:header>\n\n    <tk:main>\n        <tk:heading\n            level=\"1\"\n            label=\"Dashboard\"\n        />\n    </tk:main>\n\n    <tk:footer>© 2026 Acme</tk:footer>\n</div>"
         },
         {
             "component": "menu",
-            "blade_ms": 1.5956,
-            "blaze_ms": 0.9919,
+            "blade_ms": 1.6921,
+            "blaze_ms": 0.9471,
             "same_html": true,
             "template": "<tk:dropdown>\n    <tk:dropdown.button label=\"Actions\" />\n\n    <tk:menu>\n        <tk:menu.item\n            icon=\"mdi:pencil\"\n            wire:click=\"edit\"\n            kbd=\"E\"\n        >\n            Edit\n        </tk:menu.item>\n        <tk:menu.item\n            icon=\"mdi:content-copy\"\n            wire:click=\"duplicate\"\n        >\n            Duplicate\n        </tk:menu.item>\n        <tk:menu.separator />\n        <tk:menu.item\n            icon=\"mdi:trash-can\"\n            variant=\"danger\"\n            wire:click=\"delete\"\n        >\n            Delete\n        </tk:menu.item>\n    </tk:menu>\n</tk:dropdown>"
         },
         {
             "component": "modal",
-            "blade_ms": 2.1414,
-            "blaze_ms": 1.2739,
+            "blade_ms": 2.2771,
+            "blaze_ms": 1.2402,
             "same_html": true,
             "template": "<tk:modal\n    name=\"invite\"\n    title=\"Invite a teammate\"\n    subtitle=\"They will get an email with a link.\"\n>\n    <x-slot:trigger>\n        <tk:button label=\"Invite\" />\n    </x-slot:trigger>\n\n    <tk:form wire:submit=\"invite\">\n        <tk:input wire:model=\"email\" />\n    </tk:form>\n</tk:modal>"
         },
         {
             "component": "money",
-            "blade_ms": 0.5884,
-            "blaze_ms": 0.3993,
+            "blade_ms": 0.7743,
+            "blaze_ms": 0.3923,
             "same_html": true,
             "template": "<tk:money\n    wire:model=\"price\"\n    label=\"Price\"\n/>"
         },
         {
             "component": "nav",
-            "blade_ms": 1.3898,
-            "blaze_ms": 0.9619,
+            "blade_ms": 1.5941,
+            "blaze_ms": 0.9763,
             "same_html": true,
             "template": "<tk:nav\n    label=\"Main menu\"\n    :items=\"[\n        ['label' => 'Dashboard', 'href' => '/dashboard', 'icon' => 'mdi:view-dashboard'],\n        ['label' => 'Orders', 'href' => '/orders', 'icon' => 'mdi:cart', 'badge' => 3],\n        ['label' => 'Customers', 'href' => '/customers', 'icon' => 'mdi:account-group'],\n    ]\"\n/>"
         },
         {
             "component": "notification",
-            "blade_ms": 2.0658,
-            "blaze_ms": 1.2971,
+            "blade_ms": 2.4706,
+            "blaze_ms": 1.2383,
             "same_html": true,
             "template": "<tk:notification grouped />"
         },
         {
             "component": "otp",
-            "blade_ms": 2.4456,
-            "blaze_ms": 1.4235,
+            "blade_ms": 2.4317,
+            "blaze_ms": 1.3864,
             "same_html": true,
             "template": "<tk:otp\n    wire:model=\"code\"\n    label=\"Verification code\"\n/>"
         },
         {
             "component": "page",
-            "blade_ms": 2.4666,
-            "blaze_ms": 1.4061,
+            "blade_ms": 4.1919,
+            "blaze_ms": 1.9925,
             "same_html": true,
-            "template": "<tk:page\n    title=\"Settings\"\n    subtitle=\"Manage your account.\"\n    :menu=\"[\n        ['label' => 'Profile', 'href' => '/settings/profile'],\n        ['label' => 'Password', 'href' => '/settings/password'],\n        ['label' => 'Notifications', 'href' => '/settings/notifications'],\n    ]\"\n>\n    <tk:form wire:submit=\"save\">...</tk:form>\n</tk:page>"
+            "template": "<tk:page\n    title=\"Settings\"\n    subtitle=\"Manage your account.\"\n    :menu=\"[\n        ['label' => 'Profile', 'href' => '/settings/profile'],\n        ['label' => 'Password', 'href' => '/settings/password'],\n        ['label' => 'Notifications', 'href' => '/settings/notifications'],\n    ]\"\n>\n    <tk:form wire:submit=\"save\">\n        <tk:input\n            wire:model=\"name\"\n            label=\"Name\"\n        />\n        <tk:input\n            wire:model=\"email\"\n            type=\"email\"\n            label=\"Email\"\n        />\n    </tk:form>\n</tk:page>"
         },
         {
             "component": "pagination",
-            "blade_ms": 4.3669,
-            "blaze_ms": 2.383,
+            "blade_ms": 4.7886,
+            "blaze_ms": 2.4684,
             "same_html": true,
-            "template": "@foreach ($users as $user)\n    ...\n@endforeach\n\n<tk:pagination :paginator=\"$users\" />"
+            "template": "@foreach ($users as $user)\n    <p>{{ $user->name }}</p>\n@endforeach\n\n<tk:pagination :paginator=\"$users\" />"
         },
         {
             "component": "password",
-            "blade_ms": 1.0242,
-            "blaze_ms": 0.6121,
+            "blade_ms": 0.9919,
+            "blaze_ms": 0.5974,
             "same_html": true,
             "template": "<tk:password />"
         },
         {
             "component": "phone",
-            "blade_ms": 1.779,
-            "blaze_ms": 1.3291,
+            "blade_ms": 1.561,
+            "blaze_ms": 1.3098,
             "same_html": true,
             "template": "<tk:phone\n    wire:model=\"phone\"\n    label=\"Phone\"\n/>"
         },
         {
             "component": "popover",
-            "blade_ms": 1.7947,
-            "blaze_ms": 0.9633,
+            "blade_ms": 1.5643,
+            "blaze_ms": 0.94,
             "same_html": true,
             "template": "<tk:dropdown align=\"end\">\n    <tk:button\n        icon=\"mdi:filter\"\n        label=\"Filters\"\n    />\n\n    <tk:popover\n        keep-open\n        class=\"w-72 space-y-4 p-4\"\n    >\n        <tk:checkbox\n            wire:model.live=\"onlyActive\"\n            label=\"Only active\"\n        />\n        <tk:select\n            wire:model.live=\"sort\"\n            label=\"Sort by\"\n            :options=\"['name' => 'Name', 'date' => 'Date']\"\n        />\n    </tk:popover>\n</tk:dropdown>"
         },
         {
             "component": "pretty-print-json",
-            "blade_ms": 0.6233,
-            "blaze_ms": 0.354,
+            "blade_ms": 0.6326,
+            "blaze_ms": 0.3502,
             "same_html": false,
             "template": "<tk:pretty-print-json :data=\"$order->toArray()\" />"
         },
         {
             "component": "preview",
-            "blade_ms": 1.8536,
-            "blaze_ms": 1.0959,
+            "blade_ms": 1.8231,
+            "blaze_ms": 1.0935,
             "same_html": true,
             "template": "<tk:preview>\n    <tk:badge color=\"green\">Paid</tk:badge>\n    <tk:badge color=\"red\">Overdue</tk:badge>\n</tk:preview>"
         },
         {
             "component": "progress",
-            "blade_ms": 0.2499,
-            "blaze_ms": 0.1541,
+            "blade_ms": 0.2471,
+            "blaze_ms": 0.1511,
             "same_html": true,
             "template": "<tk:progress\n    :value=\"40\"\n    label=\"Import\"\n/>"
         },
         {
             "component": "quill",
-            "blade_ms": 0.6044,
-            "blaze_ms": 0.4226,
+            "blade_ms": 0.5717,
+            "blaze_ms": 0.4141,
             "same_html": false,
             "template": "<tk:quill\n    name=\"body\"\n    label=\"Body\"\n/>"
         },
         {
             "component": "radio",
-            "blade_ms": 1.7441,
-            "blaze_ms": 1.0162,
+            "blade_ms": 1.6764,
+            "blaze_ms": 1.0384,
             "same_html": true,
             "template": "<tk:radio.group\n    wire:model=\"plan\"\n    label=\"Plan\"\n    :options=\"['free' => 'Free', 'pro' => 'Pro', 'team' => 'Team']\"\n/>"
         },
         {
             "component": "range",
-            "blade_ms": 1.4422,
-            "blaze_ms": 0.8445,
+            "blade_ms": 1.3798,
+            "blaze_ms": 0.8347,
             "same_html": true,
             "template": "<tk:range\n    wire:model.live=\"price\"\n    label=\"Price\"\n    min=\"0\"\n/>"
         },
         {
             "component": "rating",
-            "blade_ms": 0.9564,
-            "blaze_ms": 0.5744,
+            "blade_ms": 0.9629,
+            "blaze_ms": 0.5768,
             "same_html": true,
             "template": "<tk:rating\n    wire:model.live=\"score\"\n    label=\"Your rating\"\n/>"
         },
         {
             "component": "section",
-            "blade_ms": 1.4356,
-            "blaze_ms": 0.8961,
+            "blade_ms": 1.4413,
+            "blaze_ms": 0.8873,
             "same_html": true,
             "template": "<tk:section\n    title=\"Profile\"\n    subtitle=\"This information is public.\"\n    title:level=\"2\"\n>\n    <tk:input name=\"name\" />\n    <tk:input name=\"bio\" />\n</tk:section>"
         },
         {
             "component": "select",
-            "blade_ms": 0.5763,
-            "blaze_ms": 0.3796,
+            "blade_ms": 0.5835,
+            "blaze_ms": 0.3751,
             "same_html": true,
             "template": "<tk:select\n    wire:model=\"country\"\n    label=\"Country\"\n    :options=\"['us' => 'United States', 'br' => 'Brazil']\"\n/>"
         },
         {
             "component": "separator",
-            "blade_ms": 0.0298,
-            "blaze_ms": 0.0191,
+            "blade_ms": 0.0293,
+            "blaze_ms": 0.019,
             "same_html": true,
             "template": "<tk:separator />"
         },
         {
             "component": "sidebar",
-            "blade_ms": 1.8306,
-            "blaze_ms": 1.1195,
+            "blade_ms": 2.006,
+            "blaze_ms": 1.1839,
             "same_html": true,
-            "template": "<div class=\"min-h-screen\">\n    <tk:sidebar\n        sticky\n        stashable\n    >\n        <tk:sidebar.toggle\n            icon=\"mdi:close\"\n            class=\"lg:hidden\"\n        />\n        <tk:brand />\n        <tk:nav\n            list\n            :items=\"$menu\"\n        />\n    </tk:sidebar>\n\n    <tk:header>\n        <tk:sidebar.toggle class=\"lg:hidden\" />\n    </tk:header>\n\n    <tk:main>...</tk:main>\n</div>"
+            "template": "<div class=\"min-h-screen\">\n    <tk:sidebar\n        sticky\n        stashable\n    >\n        <tk:sidebar.toggle\n            icon=\"mdi:close\"\n            class=\"lg:hidden\"\n        />\n        <tk:brand />\n        <tk:nav\n            list\n            :items=\"$menu\"\n        />\n    </tk:sidebar>\n\n    <tk:header>\n        <tk:sidebar.toggle class=\"lg:hidden\" />\n    </tk:header>\n\n    <tk:main>\n        <tk:heading\n            level=\"1\"\n            label=\"Dashboard\"\n        />\n    </tk:main>\n</div>"
+        },
+        {
+            "component": "similar",
+            "blade_ms": 0.9491,
+            "blaze_ms": 0.6013,
+            "same_html": true,
+            "template": "<tk:form\n    wire:submit=\"saveSimilar\"\n    :submit=\"! $similar\"\n>\n    <tk:input\n        name=\"name\"\n        label=\"Name\"\n        wire:model.live.debounce.400ms=\"name\"\n    />\n\n    <tk:similar />\n</tk:form>"
         },
         {
             "component": "skeleton",
-            "blade_ms": 0.1816,
-            "blaze_ms": 0.0816,
+            "blade_ms": 0.1909,
+            "blaze_ms": 0.0818,
             "same_html": true,
             "template": "<tk:skeleton.group animate=\"shimmer\">\n    <div class=\"flex items-center gap-3\">\n        <tk:skeleton.circle />\n        <div class=\"flex-1\">\n            <tk:skeleton.line class=\"w-1/3\" />\n            <tk:skeleton.line class=\"w-2/3\" />\n        </div>\n    </div>\n    <tk:skeleton.box class=\"h-32 w-full\" />\n</tk:skeleton.group>"
         },
         {
             "component": "slider",
-            "blade_ms": 0.5237,
-            "blaze_ms": 0.3458,
+            "blade_ms": 0.5079,
+            "blaze_ms": 0.3376,
             "same_html": true,
             "template": "<tk:slider\n    wire:model.live=\"volume\"\n    label=\"Volume\"\n    min=\"0\"\n    max=\"100\"\n    step=\"10\"\n    show-value\n/>"
         },
         {
             "component": "spacer",
-            "blade_ms": 0.9538,
-            "blaze_ms": 0.53,
+            "blade_ms": 0.8718,
+            "blaze_ms": 0.509,
             "same_html": true,
             "template": "<tk:header>\n    <tk:brand />\n    <tk:spacer />\n    <tk:appearance.menu />\n</tk:header>"
         },
         {
             "component": "status",
-            "blade_ms": 0.7651,
-            "blaze_ms": 0.3783,
+            "blade_ms": 0.6941,
+            "blaze_ms": 0.3665,
             "same_html": true,
             "template": "<tk:status\n    value=\"R$ 12.480\"\n    title=\"Revenue\"\n    description=\"+8% this month\"\n    color=\"green\"\n/>"
         },
         {
             "component": "stepper",
-            "blade_ms": 1.0881,
-            "blaze_ms": 0.9089,
+            "blade_ms": 1.0772,
+            "blaze_ms": 0.8967,
             "same_html": true,
             "template": "<tk:stepper\n    :current=\"$step\"\n    :items=\"[\n        ['label' => 'Cart'],\n        ['label' => 'Shipping'],\n        ['label' => 'Payment'],\n    ]\"\n/>"
         },
         {
             "component": "submit",
-            "blade_ms": 0.8258,
-            "blaze_ms": 0.5231,
+            "blade_ms": 0.8073,
+            "blaze_ms": 0.5145,
             "same_html": true,
             "template": "<form wire:submit=\"save\">\n    <tk:input wire:model=\"name\" />\n\n    <tk:submit\n        label=\"Save\"\n        variant=\"primary\"\n    />\n</form>"
         },
         {
             "component": "switch",
-            "blade_ms": 0.6728,
-            "blaze_ms": 0.431,
+            "blade_ms": 0.6784,
+            "blaze_ms": 0.428,
             "same_html": true,
             "template": "<tk:switch\n    wire:model.live=\"notify\"\n    label=\"Email notifications\"\n    description=\"A summary every Monday.\"\n/>"
         },
         {
             "component": "tab",
-            "blade_ms": 1.2749,
-            "blaze_ms": 0.798,
+            "blade_ms": 1.8512,
+            "blaze_ms": 0.7762,
             "same_html": true,
             "template": "<tk:tab.group>\n    <tk:tab.tabs>\n        <tk:tab\n            name=\"profile\"\n            label=\"Profile\"\n        />\n        <tk:tab\n            name=\"billing\"\n            label=\"Billing\"\n            badge=\"2\"\n        />\n        <tk:tab\n            name=\"team\"\n            label=\"Team\"\n        />\n    </tk:tab.tabs>\n\n    <tk:tab.panels>\n        <tk:tab.panel name=\"profile\">Profile settings</tk:tab.panel>\n        <tk:tab.panel name=\"billing\">Billing settings</tk:tab.panel>\n        <tk:tab.panel name=\"team\">Team settings</tk:tab.panel>\n    </tk:tab.panels>\n</tk:tab.group>"
         },
         {
             "component": "table",
-            "blade_ms": 1.8105,
-            "blaze_ms": 1.2031,
+            "blade_ms": 2.1728,
+            "blaze_ms": 1.1577,
             "same_html": true,
             "template": "<tk:table\n    :rows=\"$rows\"\n    :cols=\"['name' => 'Name', 'email' => 'Email', 'created_at' => 'Joined']\"\n    sortable\n/>"
         },
         {
             "component": "terms",
-            "blade_ms": 0.514,
-            "blaze_ms": 0.3553,
+            "blade_ms": 0.5272,
+            "blaze_ms": 0.333,
             "same_html": true,
             "template": "<tk:terms.acceptance\n    name=\"terms\"\n    required\n/>"
         },
         {
             "component": "text",
-            "blade_ms": 0.1665,
-            "blaze_ms": 0.0981,
+            "blade_ms": 0.1734,
+            "blaze_ms": 0.0929,
             "same_html": true,
             "template": "<tk:text label=\"Invoices are issued on the first day of each month.\" />"
         },
         {
             "component": "textarea",
-            "blade_ms": 0.4529,
-            "blaze_ms": 0.3051,
+            "blade_ms": 0.4522,
+            "blaze_ms": 0.294,
             "same_html": true,
             "template": "<tk:textarea\n    name=\"bio\"\n    label=\"Bio\"\n/>"
         },
         {
             "component": "time",
-            "blade_ms": 0.1181,
-            "blaze_ms": 0.1111,
+            "blade_ms": 0.1203,
+            "blaze_ms": 0.1022,
             "same_html": false,
             "template": "<tk:time :value=\"$comment->created_at\" />"
         },
         {
             "component": "time-picker",
-            "blade_ms": 1.1477,
-            "blaze_ms": 0.7502,
+            "blade_ms": 1.1486,
+            "blaze_ms": 0.7163,
             "same_html": true,
             "template": "<tk:time-picker\n    wire:model=\"startsAt\"\n    label=\"Starts at\"\n/>"
         },
         {
             "component": "timeline",
-            "blade_ms": 1.6785,
-            "blaze_ms": 0.9623,
+            "blade_ms": 1.6502,
+            "blaze_ms": 0.9876,
             "same_html": false,
             "template": "<tk:timeline\n    :items=\"[\n        ['title' => 'Order placed', 'time' => $order->created_at, 'icon' => 'mdi:check', 'color' => 'green'],\n        ['title' => 'Payment approved', 'description' => 'Pix', 'time' => $order->paid_at],\n        ['title' => 'Shipped', 'color' => 'blue'],\n    ]\"\n/>"
         },
         {
             "component": "tinymce",
-            "blade_ms": 0.5045,
-            "blaze_ms": 0.3603,
+            "blade_ms": 0.5074,
+            "blaze_ms": 0.3595,
             "same_html": false,
             "template": "<tk:tinymce\n    name=\"body\"\n    label=\"Body\"\n/>"
         },
         {
             "component": "tiptap",
-            "blade_ms": 11.683,
-            "blaze_ms": 7.1724,
+            "blade_ms": 11.6123,
+            "blaze_ms": 7.1427,
             "same_html": false,
             "template": "<tk:tiptap\n    name=\"body\"\n    label=\"Body\"\n/>"
         },
         {
             "component": "toast",
-            "blade_ms": 0.1881,
-            "blaze_ms": 0.1369,
+            "blade_ms": 0.1882,
+            "blaze_ms": 0.1378,
             "same_html": true,
             "template": "<tk:button\n    x-on:click=\"$tallkit.toast().info('Copied to the clipboard.')\"\n    label=\"Copy\"\n/>"
         },
         {
             "component": "toc",
-            "blade_ms": 0.2563,
-            "blaze_ms": 0.1789,
+            "blade_ms": 0.2559,
+            "blaze_ms": 0.1761,
             "same_html": true,
             "template": "<main>\n    <h2 id=\"install\">Install</h2>\n    <h3 id=\"requirements\">Requirements</h3>\n    <h2 id=\"usage\">Usage</h2>\n</main>\n\n<aside>\n    <tk:toc class=\"sticky top-20\" />\n</aside>"
         },
         {
             "component": "toggle",
-            "blade_ms": 0.35,
-            "blaze_ms": 0.2916,
+            "blade_ms": 0.3772,
+            "blaze_ms": 0.2816,
             "same_html": true,
             "template": "<tk:toggle wire:model.live=\"wrap\">Wrap lines</tk:toggle>"
         },
         {
             "component": "transition",
-            "blade_ms": 0.2519,
-            "blaze_ms": 0.1575,
+            "blade_ms": 0.2516,
+            "blaze_ms": 0.158,
             "same_html": true,
             "template": "<div x-data=\"{ open: false }\">\n    <tk:button\n        x-on:click=\"open = !open\"\n        label=\"Details\"\n    />\n\n    <tk:transition\n        animation=\"fade\"\n        x-show=\"open\"\n    >\n        <p>More information.</p>\n    </tk:transition>\n</div>"
         },
         {
             "component": "upload",
-            "blade_ms": 5.3232,
-            "blaze_ms": 3.3181,
+            "blade_ms": 5.3581,
+            "blaze_ms": 3.2896,
             "same_html": true,
             "template": "<tk:upload\n    wire:model=\"photo\"\n    label=\"Photo\"\n    accept=\"image/*\"\n/>"
         }

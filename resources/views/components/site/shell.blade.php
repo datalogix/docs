@@ -1,27 +1,49 @@
 {{--
-    The site frame: the top bar (brand, links, search, GitHub, theme) and the footer.
-    `docs` adds the button that opens the docs menu on small screens.
+    The site frame: the top bar (brand, package switcher, links, search, GitHub, theme) and the footer.
+    `docs` adds the button that opens the docs menu on small screens. `product` (a key of
+    config/products.php) defaults to the package of the request's host: TALLKit frames its showcase,
+    another package its docs, and no package the page listing them all.
 --}}
-@props(['title' => null, 'description' => null, 'docs' => false])
+@props(['title' => null, 'description' => null, 'docs' => false, 'product' => null])
 
 @php
-    $menu = \App\Support\Showcase::menu();
+    $product ??= \App\Support\Products::current();
+    $item = $product ? \App\Support\Products::get($product) : null;
+    $showcase = (bool) ($item['showcase'] ?? false);
+    $brand = $item['name'] ?? 'Datalogix';
+    $tagline = $item['description'] ?? 'Documentation of the Datalogix packages for Laravel.';
+    $github = 'https://github.com/'.($item['repository'] ?? 'datalogix');
+    $firstGuide = $item && ! $showcase ? (\App\Support\ProductDocs::firstHref($product) ?? '/') : '/';
+    $home = $item && ! $showcase && ! ($item['home'] ?? false) ? $firstGuide : '/';
+    $links = match (true) {
+        $showcase => ['Docs' => '/docs/introduction', 'Components' => '/components'],
+        $item !== null => ['Docs' => $firstGuide],
+        default => [],
+    };
+    $menu = match (true) {
+        $showcase => \App\Packages\Tallkit\Showcase::menu(),
+        $item !== null => \App\Support\ProductDocs::menu($product),
+        default => [],
+    };
     $search = collect($menu)
         ->flatMap(fn ($pages, $group) => $pages->map(fn ($page) => [
             'label' => $page['label'],
             'href' => $page['href'],
-            'icon' => $group === 'Guides' ? 'mdi:book-open-page-variant-outline' : 'mdi:puzzle-outline',
+            'icon' => ! $showcase || $group === 'Guides' ? 'mdi:book-open-page-variant-outline' : 'mdi:puzzle-outline',
         ]))
         ->values()
         ->all();
+    $packages = \App\Support\Products::all();
+    $hub = config('app.hub_url');
+    $fullTitle = $title ? $title.' · '.$brand : ($showcase ? 'TALLKit · Blade components for the TALL stack' : $brand);
 @endphp
 
 <tk:html
-    :title="$title ? $title.' · TALLKit' : 'TALLKit · Blade components for the TALL stack'"
+    :title="$fullTitle"
     :meta="[
-        'title' => $title ? $title.' · TALLKit' : 'TALLKit · Blade components for the TALL stack',
-        'description' => $description ?: 'Blade components for the TALL stack: Tailwind CSS, Alpine.js, Laravel and Livewire.',
-        'site-name' => 'TALLKit',
+        'title' => $fullTitle,
+        'description' => $description ?: $tagline,
+        'site-name' => $brand,
     ]"
     :google-fonts="['families' => ['Inter:wght@400;500;600;700', 'JetBrains+Mono:wght@400;500'], 'display' => 'swap']"
     :scripts="['https://cdn.jsdelivr.net/npm/sortablejs']"
@@ -35,13 +57,28 @@
                     <tk:sidebar.toggle name="docs" class="-ms-2 lg:hidden" aria-label="Open menu" />
                 @endif
 
-                <a href="/" wire:navigate class="flex items-center gap-2.5 font-semibold text-zinc-950 dark:text-white">
-                    <x-site.logo class="size-8" />
-                    <span class="text-[15px] tracking-tight">TALLKit</span>
+                <a href="{{ $home }}" wire:navigate class="flex items-center gap-2.5 font-semibold text-zinc-950 dark:text-white">
+                    <x-site.logo :$product class="size-8" />
+                    <span class="text-[15px] tracking-tight">{{ $brand }}</span>
                 </a>
 
+                <tk:dropdown data-site-packages class="-ms-2 sm:-ms-4">
+                    <tk:dropdown.button variant="ghost" size="sm" :aria-label="'Packages: '.$brand" tooltip="Packages" />
+
+                    <tk:menu>
+                        @foreach ($packages as $key => $package)
+                            <tk:menu.item :href="\App\Support\Products::url($key)" :icon="$key === $product ? 'mdi:check' : null">{{ $package['name'] }}</tk:menu.item>
+                        @endforeach
+
+                        @if ($hub)
+                            <tk:menu.separator />
+                            <tk:menu.item :href="$hub" icon="mdi:view-grid-outline">All packages</tk:menu.item>
+                        @endif
+                    </tk:menu>
+                </tk:dropdown>
+
                 <nav class="hidden items-center gap-1 text-sm font-medium md:flex" aria-label="Main">
-                    @foreach (['Docs' => '/docs/introduction', 'Components' => '/components'] as $label => $href)
+                    @foreach ($links as $label => $href)
                         <a
                             href="{{ $href }}"
                             wire:navigate
@@ -55,11 +92,12 @@
                 </nav>
 
                 <div class="ms-auto flex items-center gap-2">
+                    @if ($search)
                     <div data-site-search class="site-search">
                         <tk:command.modal
                             shortcut="mod.k"
                             :items="$search"
-                            label="Components and guides"
+                            :label="$showcase ? 'Components and guides' : 'Guides'"
                             placeholder="Search the docs"
                         >
                             <button
@@ -72,13 +110,14 @@
                             </button>
                         </tk:command.modal>
                     </div>
+                    @endif
 
                     <tk:button
-                        href="https://github.com/datalogix/tallkit"
+                        :href="$github"
                         external
                         variant="ghost"
                         icon="mdi:github"
-                        aria-label="TALLKit on GitHub"
+                        :aria-label="$brand.' on GitHub'"
                         tooltip="GitHub"
                     />
 
@@ -96,9 +135,10 @@
                 <div class="mx-auto flex max-w-[90rem] flex-col gap-4 px-4 py-10 text-sm text-zinc-500 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8 dark:text-zinc-400">
                     <p>© {{ date('Y') }} Datalogix. Released under the MIT License.</p>
                     <div class="flex gap-6">
-                        <a href="/docs/introduction" wire:navigate class="hover:text-zinc-950 dark:hover:text-white">Docs</a>
-                        <a href="/components" wire:navigate class="hover:text-zinc-950 dark:hover:text-white">Components</a>
-                        <a href="https://github.com/datalogix/tallkit" class="hover:text-zinc-950 dark:hover:text-white">GitHub</a>
+                        @foreach ($links as $label => $href)
+                            <a href="{{ $href }}" wire:navigate class="hover:text-zinc-950 dark:hover:text-white">{{ $label }}</a>
+                        @endforeach
+                        <a href="{{ $github }}" class="hover:text-zinc-950 dark:hover:text-white">GitHub</a>
                     </div>
                 </div>
             </footer>
