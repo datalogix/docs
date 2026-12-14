@@ -1,67 +1,148 @@
 # Datalogix docs
 
-The documentation site of the Datalogix packages, each on its own domain: [TALLKit](https://github.com/datalogix/tallkit)
-at **[tallkit.datalogix.com.br](https://tallkit.datalogix.com.br/)** (the guides, one page per component with live
-examples and their code, and the Blaze benchmark), [Laravel Datatable](https://github.com/datalogix/laravel-datatable)
-at **laravel-datatable.datalogix.com.br**, and the page listing them all on any other host.
+One Laravel app that serves the documentation of every Datalogix package, each on its own subdomain:
 
-It is a Laravel 12 app (PHP 8.4, Livewire 4, Tailwind 4). Every page comes from the package's `docs/` folder: its
-`README.md` is the menu, each `.md` a page, and the ` ```php live ` blocks run as live examples. `config/products.php`
-lists the packages; adding one is one entry there, its domain and a webhook on its repository.
+```
+https://<package>.datalogix.com.br
+```
 
-## Setup
+The documentation is not written here. Each package keeps it in the `docs/` folder of its own repository, as Markdown
+files. This app downloads that folder and turns it into a site, with a menu, page navigation and a switcher between
+packages.
+
+| In the package's repository | On the site |
+| --- | --- |
+| `docs/README.md` | The menu |
+| `docs/installation.md` | `https://<package>.datalogix.com.br/docs/installation` |
+
+So to fix a page, edit it in the package's repository.
+
+## Adding a new documentation
+
+The steps below use a package called `my-package`. No route or view is needed.
+
+### 1. Write the docs in the package's repository
+
+Create a `docs/` folder with one Markdown file per page. Pages can be in subfolders, one level deep:
+
+```
+docs/
+├── README.md
+├── introduction.md
+└── usage/
+    └── configuration.md
+```
+
+The file name is the page's address, and the subfolder is not part of it: `docs/usage/configuration.md` is
+`/docs/configuration`. So don't repeat a file name in two folders.
+
+### 2. Create the menu
+
+`docs/README.md` is the menu. Each `##` is a group and each item of the list is a page:
+
+```markdown
+# Documentation
+
+## Getting started
+
+- [Introduction](introduction.md): what the package does
+
+## Usage
+
+- [Configuration](usage/configuration.md): every option and its default
+```
+
+The first page of the menu is the one that opens at the root of the subdomain. Push the docs to the `main` branch.
+
+### 3. Register the package in this app
+
+Add an entry to `config/products.php`. Its key is the package's name and also the subdomain:
+
+```php
+'my-package' => [
+    'name' => 'My Package',
+    'description' => 'What the package does, in one sentence.',
+    'icon' => 'mdi:package-variant',
+    'repository' => 'datalogix/my-package',
+],
+```
+
+Its addresses come from that name: `my-package.datalogix.com.br`, in production, and `my-package.localhost`, on your
+machine. To use other addresses, add a `domains` list to the entry: it replaces them all.
+
+### 4. Check it on your machine
 
 ```bash
-composer install            # also downloads every package's docs (php artisan docs:pull)
+php artisan docs:pull my-package  # downloads its docs
+composer dev                      # starts the app
+```
+
+Then open `http://my-package.localhost:8000`.
+
+If the repository is private, set a `GITHUB_TOKEN` that can read it in `.env`, here and in production.
+
+### 5. Put the subdomain online
+
+1. Create the DNS record of `my-package.datalogix.com.br`, pointing to the server of this app.
+2. Add the subdomain to the site on the server, with an HTTPS certificate.
+3. Deploy this app with the new entry.
+
+Every subdomain is served by this same app, which picks the package by the address of the request.
+
+### 6. Update it on every push
+
+In the package's repository, on GitHub, go to **Settings > Webhooks > Add webhook**:
+
+| Field | Value |
+| --- | --- |
+| Payload URL | `https://my-package.datalogix.com.br/webhooks/github` |
+| Content type | `application/json` |
+| Secret | The `GITHUB_WEBHOOK_SECRET` of the production `.env` |
+| Events | Just the push event |
+
+From then on, a push to `main` updates the site, with no deploy. The scheduler also downloads the docs every hour, in
+case a webhook call is missed.
+
+## Running the app
+
+Requires PHP 8.4, Composer and Node.
+
+```bash
 cp .env.example .env
+composer install            # also downloads the docs
 php artisan key:generate
-php artisan migrate --seed  # SQLite: the seeded users and the sample posts of the live examples
+php artisan migrate --seed  # SQLite
 npm install
 npm run build
+composer dev
 ```
 
-Then serve it with Laravel Herd (`herd link <package>` for each package's `.test` domain) or `composer dev`, which
-runs the server, the queue, the logs and Vite. The scheduler (`php artisan schedule:work` locally) pulls the docs
-every hour and resets the sample posts.
+Each package is at `http://<package>.localhost:8000`, and `http://localhost:8000` lists all of them. Browsers resolve
+`.localhost` by themselves, so there is nothing to configure.
 
-## Commands
+If you use [Laravel Herd](https://herd.laravel.com), `herd link <package>` also serves it at `http://<package>.test`.
+
+### Previewing docs before pushing
+
+Point the package to a local clone in `.env`. A saved file shows on the next request:
 
 ```bash
-composer dev              # php artisan serve + queue + pail + vite
-composer test             # Pest: every page and guide renders, plus the support classes
-vendor/bin/pint           # PHP code style
-npm run build             # builds the CSS and JS (run after changing classes in the views)
-php artisan docs:pull     # downloads every package's docs (or one: docs:pull laravel-datatable)
+MY_PACKAGE_DOCS_PATH=../my-package/docs
 ```
 
-The visual test (`.claude/skills/visual-test`) screenshots every TALLKit page in light, dark, mobile and RTL and
-compares the shots with a saved baseline:
+### Commands
 
-```bash
-node tests/visual/browser.mjs http://tallkit-site.test/ tests/visual/visual.mjs
-```
-
-## Keeping the docs up to date
-
-- **A docs change** pushed to a package's `main` shows within seconds: a GitHub webhook on its repository (push
-  events, `application/json`, secret `GITHUB_WEBHOOK_SECRET`) at `https://<any package domain>/webhooks/github`
-  pulls that package's docs. The scheduler pulls them all every hour, in case a call was missed.
-- **A release** of a `datalogix/*` package comes as a Dependabot pull request that updates `composer.lock`; the CI
-  runs the tests on it, and the merge deploys it.
-- To preview unreleased docs, point a package at a local clone in `.env` (`TALLKIT_DOCS_PATH=../tallkit/docs`,
-  `LARAVEL_DATATABLE_DOCS_PATH=../laravel-datatable/docs`).
-
-## Structure
-
-| Path | What it holds |
+| Command | What it does |
 | --- | --- |
-| `config/products.php` | The documented packages, their repositories, docs folders and domains |
-| `app/Support/` | Shared by every package: `Products`, `ProductDocs` (menu and guides from `docs/`), `DocFiles`, the live examples and the code under them |
-| `app/Console/Commands/DocsPullCommand.php`, `app/Http/Controllers/GithubWebhookController.php` | Download the docs, on deploy, every hour and on each push |
-| `resources/views/site/`, `resources/views/components/site/` | The frame, the example box, the page listing every package and a package's guide |
-| `app/Packages/<Package>/`, `resources/views/packages/<package>/`, `routes/packages/<package>.php`, `tests/Feature/<Package>/` | What a package needs beyond its guides: TALLKit's showcase (component pages, home, Blaze benchmark), Laravel Datatable's home and sample posts |
-| `resources/data/blaze-benchmark.json` | Data of the Blaze benchmark, written by TALLKit's `scripts/bench-blaze.php` |
+| `composer dev` | Runs the server, queue, logs and Vite |
+| `composer test` | Runs the tests |
+| `vendor/bin/pint` | Formats the PHP code |
+| `npm run build` | Builds the CSS and JS |
+| `php artisan docs:pull` | Downloads the docs of every package, or of one: `docs:pull <package>` |
+| `php artisan schedule:work` | Runs the scheduled tasks, such as the hourly docs pull |
+
+The architecture and the conventions are in [CLAUDE.md](CLAUDE.md).
 
 ## License
 
-[MIT](https://github.com/datalogix/tallkit/blob/main/LICENSE).
+[MIT](LICENSE)
