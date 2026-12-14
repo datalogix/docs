@@ -2,7 +2,7 @@
     "$schema": "https://getcomposer.org/schema.json",
     "name": "datalogix/docs",
     "type": "project",
-    "description": "The documentation site of the Datalogix packages: TALLKit, Laravel Datatable and the others.",
+    "description": "The documentation site of the Datalogix packages.",
     "keywords": [
         "laravel",
         "framework"

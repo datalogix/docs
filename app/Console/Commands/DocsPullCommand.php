@@ -2,20 +2,27 @@
 
 namespace App\Console\Commands;
 
-use App\Support\ProductDocs;
+use App\Support\DocFiles;
 use App\Support\Products;
 use Illuminate\Console\Command;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\RequestException;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Throwable;
 
 /**
- * Downloads the docs/ of each documented product (config/products.php) from GitHub, at its `ref`
- * (main by default; a file at a time, so a docs/ the package's archive leaves out is still found), into the folder the site reads, and TALLKit's through `tallkit:docs`.
+ * Downloads the docs/ of every product (config/products.php) from GitHub, at its `ref` (main by
+ * default), into its `docs` folder, where the site reads them. A file at a time, so a docs/ the
+ * package's archive leaves out is still found, and only those that changed since the last time.
+ *
+ * When the docs describe code the site runs (Site::code()), a doc comes from the ref only where its code
+ * is the installed release's. The doc of a changed one stays as released,
+ * and one the release does not have stays out, until the next release.
+ *
  * Composer runs it with --soft after install and update, so each deploy takes the docs as they are:
  * a failure then only warns, and the product keeps the docs it had.
  */
@@ -23,6 +30,7 @@ class DocsPullCommand extends Command
 {
     protected $signature = 'docs:pull
         {product? : Only this product (its key in config/products.php)}
+        {--ref= : Another branch or tag, instead of the one in config/products.php}
         {--soft : Warn instead of failing when the docs cannot be updated}';
 
     protected $description = 'Download the docs of every product from GitHub';
@@ -43,14 +51,12 @@ class DocsPullCommand extends Command
 
         $failed = false;
 
-        if ($only === null || $only === 'tallkit') {
-            $failed = $this->call('tallkit:docs', ['--soft' => $this->option('soft')]) !== self::SUCCESS;
-        }
-
-        foreach (Products::documented() as $key => $product) {
-            if ($only === null || $only === $key) {
-                $failed = ! $this->pull($key, $product) || $failed;
+        foreach (Products::all() as $key => $product) {
+            if ($only !== null && $only !== $key) {
+                continue;
             }
+
+            $failed = ! $this->pull($key, $product) || $failed;
         }
 
         return $failed ? self::FAILURE : self::SUCCESS;
@@ -61,7 +67,13 @@ class DocsPullCommand extends Command
      */
     protected function pull(string $key, array $product): bool
     {
-        $target = ProductDocs::folder($key);
+        $folder = (string) ($product['docs'] ?? 'storage/app/docs/'.$key);
+
+        if ($folder === '') {
+            return $this->failWith("[{$key}] Its docs folder is empty in config/products.php.");
+        }
+
+        $target = str_starts_with($folder, '/') ? $folder : base_path($folder);
         $repository = $this->repositoryOf($target);
 
         // A local clone (LARAVEL_DATATABLE_DOCS_PATH=../laravel-datatable/docs) is never overwritten.
@@ -69,7 +81,7 @@ class DocsPullCommand extends Command
             return $this->failWith("[{$key}] {$target} is in the git repository {$repository}: the docs are read from there, not downloaded.");
         }
 
-        $ref = (string) ($product['ref'] ?? 'main');
+        $ref = (string) ($this->option('ref') ?: $product['ref'] ?? 'main');
         $work = storage_path('framework/docs-'.$key.'-'.Str::random(8));
 
         try {
@@ -81,27 +93,52 @@ class DocsPullCommand extends Command
                 return $this->failWith("[{$key}] GitHub answered {$tree->status()} for {$product['repository']} [{$ref}].");
             }
 
-            // Its root and one subfolder down (DocFiles), each copied to the same place.
-            $files = collect($tree->json('tree', []))
-                ->filter(fn (array $item) => ($item['type'] ?? null) === 'blob' && preg_match('#^docs/([^/]+/)?[^/]+\.md$#', $item['path'] ?? ''))
-                ->pluck('path')
-                ->values();
+            // Every file of the ref, with the hash Git gives its contents.
+            $hashes = collect($tree->json('tree', []))
+                ->where('type', 'blob')
+                ->mapWithKeys(fn (array $item) => [$item['path'] => $item['sha'] ?? '']);
+
+            // The docs, at the root of docs/ and one subfolder down (DocFiles), each copied to the same place.
+            $files = $hashes->keys()->filter(fn (string $path) => preg_match('#^docs/([^/]+/)?[^/]+\.md$#', $path) === 1)->values();
 
             if ($files->isEmpty()) {
                 return $this->failWith("[{$key}] No docs found in {$product['repository']} [{$ref}].");
             }
 
+            $release = base_path('vendor/'.$product['repository']);
+            $released = collect();
+
+            if ($code = Products::site($key)->code()) {
+                $released = $this->released($release, $files, $hashes, $code);
+                $files = $this->runnable($release, $files)->reject(fn (string $path) => $released->has(basename($path, '.md')))->values();
+            }
+
             File::ensureDirectoryExists($work.'/docs');
 
             foreach ($files as $path) {
+                File::ensureDirectoryExists(dirname($copy = $work.'/'.$path));
+
+                // The same file as the one already here needs no download.
+                $current = $target.Str::after($path, 'docs');
+
+                if (File::isFile($current) && $this->hash($current) === $hashes[$path]) {
+                    File::copy($current, $copy);
+
+                    continue;
+                }
+
                 $file = $this->github()->get(sprintf(self::RAW, $product['repository'], $ref, $path));
 
                 if ($file->failed()) {
                     return $this->failWith("[{$key}] GitHub answered {$file->status()} for {$path} of {$product['repository']} [{$ref}].");
                 }
 
-                File::ensureDirectoryExists(dirname($copy = $work.'/'.$path));
                 File::put($copy, $file->body());
+            }
+
+            foreach ($released as $path) {
+                File::ensureDirectoryExists(dirname($copy = $work.'/docs/'.DocFiles::relative($release.'/docs', $path)));
+                File::copy($path, $copy);
             }
 
             // Swapped in place of the old folder at the end, so a page never reads half of them.
@@ -120,9 +157,72 @@ class DocsPullCommand extends Command
             File::deleteDirectory($work);
         }
 
-        $this->info('['.$key.'] '.$files->count()." docs from {$product['repository']} [{$ref}].");
+        $this->info('['.$key.'] '.$files->count()." docs from {$product['repository']} [{$ref}]".($released->isEmpty() ? '.' : ", {$released->count()} from the installed release."));
 
         return true;
+    }
+
+    /**
+     * The ref's docs the installed release has too, and the index.
+     *
+     * @param  Collection<int, string>  $files
+     * @return Collection<int, string>
+     */
+    protected function runnable(string $release, Collection $files): Collection
+    {
+        $installed = DocFiles::all($release.'/docs');
+
+        return $files->filter(fn (string $path) => $path === 'docs/README.md' || isset($installed[basename($path, '.md')]));
+    }
+
+    /**
+     * The installed release's docs to keep, by slug: those the ref does not have, or whose code it changed.
+     *
+     * @param  Collection<int, string>  $files
+     * @param  Collection<string, string>  $hashes
+     * @param  array<int, string>  $code  Where the code of a doc is in the repository, `{slug}` being the doc's
+     * @return Collection<string, string>
+     */
+    protected function released(string $release, Collection $files, Collection $hashes, array $code): Collection
+    {
+        $slugs = $files->reject(fn (string $path) => $path === 'docs/README.md')->map(fn (string $path) => basename($path, '.md'));
+
+        return collect(DocFiles::all($release.'/docs'))
+            ->reject(function (string $path, string $slug) use ($release, $slugs, $hashes, $code) {
+                $paths = str_replace('{slug}', $slug, $code);
+
+                return $slugs->contains($slug) && $this->code($release, $paths) === $hashes
+                    ->filter(fn (string $hash, string $file) => Str::startsWith($file, array_map(fn (string $path) => $path.'/', $paths)) || in_array($file, $paths, true))
+                    ->sortKeys()
+                    ->all();
+            })
+            ->when(! $files->contains('docs/README.md') && File::exists($release.'/docs/README.md'), fn (Collection $docs) => $docs->put('README', $release.'/docs/README.md'));
+    }
+
+    /**
+     * The hash of each installed file in these paths (folders or files), by its path in the repository.
+     *
+     * @param  array<int, string>  $paths
+     * @return array<string, string>
+     */
+    protected function code(string $release, array $paths): array
+    {
+        return collect($paths)
+            ->map(fn (string $path) => $release.'/'.$path)
+            ->flatMap(fn (string $path) => File::isDirectory($path) ? array_map(fn ($file) => $file->getPathname(), File::allFiles($path, true)) : array_filter([$path], File::isFile(...)))
+            ->mapWithKeys(fn (string $path) => [Str::after($path, $release.'/') => $this->hash($path)])
+            ->sortKeys()
+            ->all();
+    }
+
+    /**
+     * The hash Git gives the contents of a file.
+     */
+    protected function hash(string $path): string
+    {
+        $contents = File::get($path);
+
+        return sha1('blob '.strlen($contents)."\0".$contents);
     }
 
     protected function github(): PendingRequest

@@ -1,7 +1,7 @@
 <?php
 
 // TALLKit's pages: the showcase (home, components index, one page per component), its guides and the
-// endpoints its live examples fetch: TALLKit's `routes` in config/products.php. Loaded once per TALLKit
+// endpoints its live examples fetch. Loaded once per TALLKit
 // domain by routes/web.php, so the routes carry no names (a name can only belong to one route).
 
 use App\Packages\Tallkit\Showcase;

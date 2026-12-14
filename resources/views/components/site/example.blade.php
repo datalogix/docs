@@ -1,5 +1,5 @@
 {{--
-    One example, on a TALLKit component page (packages/tallkit showcase/page) or in a package's guide
+    One example, on a page of a package's own or in its guide
     (site/product-guide): a section with its heading and description, then a tk:preview with the
     rendered example and, under it, its Blade source (`source`, base64); with `php` (the properties
     and methods the example uses), the whole Livewire single-file component (App\Support\ExampleCode);
@@ -8,6 +8,8 @@
 --}}
 @props([
     'title' => '',
+    // The anchor of its heading, from the title by default.
+    'id' => null,
     'source' => '',
     'code' => null,
     'php' => null,
@@ -28,11 +30,9 @@
     $phpOnly = $php && trim($blade) === '';
     $language = $code !== null || ($php && ! $phpOnly) ? 'php-template' : ($phpOnly ? 'php' : 'html');
     $code ??= $phpOnly ? $php : ($php ? \App\Support\ExampleCode::livewire($php, $blade) : $blade);
-    // The page's own sections (showcase/page) use these ids: an example titled the same gets another one.
     // A doc title may hold code (`tk:html`): shown as plain text.
     $label = str_replace('`', '', $title);
-    $id = Str::slug($label);
-    $id = in_array($id, ['reference', 'props', 'slots', 'events', 'customization', 'accessibility', 'behavior-notes', 'related'], true) ? $id.'-example' : $id;
+    $id ??= Str::slug($label);
 @endphp
 
 <section class="grid grid-cols-1 gap-4">

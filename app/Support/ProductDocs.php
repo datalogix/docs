@@ -2,8 +2,6 @@
 
 namespace App\Support;
 
-use App\Packages\Tallkit\ComponentDocs;
-use App\Packages\Tallkit\LiveExamples as TallkitExamples;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
@@ -20,14 +18,7 @@ class ProductDocs
 {
     public static function folder(string $product): string
     {
-        // TALLKit's docs are where ComponentDocs reads them (tallkit:docs).
-        if (Products::get($product)['showcase'] ?? false) {
-            return ComponentDocs::folder();
-        }
-
-        $folder = (string) (Products::get($product)['docs'] ?? 'storage/app/docs/'.$product);
-
-        return str_starts_with($folder, '/') ? $folder : base_path($folder);
+        return Products::site($product)->folder();
     }
 
     /**
@@ -102,13 +93,42 @@ class ProductDocs
     }
 
     /**
+     * The path of every page of a product, for its sitemap: its home and index, when it has them, and its menu.
+     *
+     * @return Collection<int, string>
+     */
+    public static function paths(string $product): Collection
+    {
+        $site = Products::site($product);
+
+        return collect($site->pages())
+            ->merge(collect($site->menu())->flatten(1)->pluck('href'))
+            ->unique()
+            ->values();
+    }
+
+    /**
+     * Where a doc is edited: its file on GitHub, on the branch the site reads. Null when the page has no doc.
+     */
+    public static function editUrl(string $product, string $slug): ?string
+    {
+        if (! static::exists($product, $slug)) {
+            return null;
+        }
+
+        $item = Products::get($product);
+
+        return 'https://github.com/'.$item['repository'].'/edit/'.($item['ref'] ?? 'main').'/docs/'.DocFiles::relative(static::folder($product), static::path($product, $slug));
+    }
+
+    /**
      * The previous and next pages, in menu order.
      *
      * @return array{0: ?array<string, string>, 1: ?array<string, string>}
      */
     public static function siblings(string $product, string $href): array
     {
-        $pages = collect(static::menu($product))->flatten(1)->values();
+        $pages = collect(Products::site($product)->menu())->flatten(1)->values();
         $index = $pages->search(fn (array $page) => $page['href'] === $href);
 
         if ($index === false) {
@@ -132,9 +152,9 @@ class ProductDocs
 
         $path = static::path($product, $slug);
 
-        return ComponentDocs::remember(
+        return Markdown::remember(
             'product-guide:'.$product.':'.$slug,
-            File::lastModified($path).':'.filemtime(__FILE__).':'.filemtime(base_path('vendor/datalogix/tallkit/resources/views/code/code.blade.php')),
+            File::lastModified($path).':'.filemtime(__FILE__).':'.Markdown::version(),
             fn () => static::parse($product, $slug, File::get($path)),
         );
     }
@@ -152,9 +172,9 @@ class ProductDocs
         $views = [];
         $collapsed = [];
 
-        // In TALLKit's guides, as on its component pages, a ```blade block right above a ```php live
-        // block is the view of the Livewire component the block is the state of: the two run together.
-        if (Products::get($product)['showcase'] ?? false) {
+        // A ```blade block right above a ```php live block may be the view of the Livewire component the
+        // block is the state of (Site::runsBladeExamples): the two run together.
+        if (Products::site($product)->runsBladeExamples()) {
             $markdown = preg_replace_callback('/^```blade[ \t]*\n((?:(?!```).*\n)*)```[ \t]*\n\s*```php live[ \t]*\n((?:(?!```).*\n)*)```[ \t]*$/m', function (array $match) use (&$live, &$views) {
                 $live[$id = substr(md5($match[1].$match[2]), 0, 12)] = $match[2];
                 $views[$id] = $match[1];
@@ -178,11 +198,11 @@ class ProductDocs
 
         return [
             'title' => $title,
-            'intro' => ComponentDocs::markdown(trim($intro)),
-            'html' => preg_replace('/<p>LIVEEXAMPLE(\w+)<\/p>/', '<!--live:$1-->', ComponentDocs::markdown($rest)),
+            'intro' => Markdown::html(trim($intro)),
+            'html' => preg_replace('/<p>LIVEEXAMPLE(\w+)<\/p>/', '<!--live:$1-->', Markdown::html($rest)),
             'live' => $live,
             'views' => $views,
-            'code' => collect($live)->map(fn (string $code, string $id) => ComponentDocs::markdown((isset($views[$id]) ? "```blade\n{$views[$id]}```\n\n" : '')."```php\n{$code}```"))->all(),
+            'code' => collect($live)->map(fn (string $code, string $id) => Markdown::html((isset($views[$id]) ? "```blade\n{$views[$id]}```\n\n" : '')."```php\n{$code}```"))->all(),
             'collapsed' => $collapsed,
         ];
     }
@@ -211,10 +231,10 @@ class ProductDocs
         return collect($guide['live'])
             ->map(function (string $code, string $id) use ($product, $guide) {
                 if (isset($guide['views'][$id])) {
-                    $html = static::mountExample(TallkitExamples::component(['blade' => $guide['views'][$id], 'php' => $code, 'component' => true]), 'live-'.$id);
+                    $example = Products::site($product)->bladeExample($guide['views'][$id], $code);
+                    $html = static::mountExample($example['component'] ?? null, 'live-'.$id);
 
-                    // Laid out as on a component page: a whole page (a tk:layout) scrolls in a box of its own.
-                    return $html === null ? null : ['html' => $html, 'code' => ExampleCode::livewire($code, $guide['views'][$id]), 'preview' => ComponentDocs::previewClass($guide['views'][$id])];
+                    return $html === null ? null : ['html' => $html, 'code' => ExampleCode::livewire($code, $guide['views'][$id]), 'preview' => $example['preview']];
                 }
 
                 $html = static::liveExample($product, $code, 'live-'.$id);
@@ -284,10 +304,7 @@ class ProductDocs
                 return match (true) {
                     // The index (README.md, at the root of docs/) is the menu, not a page.
                     $target === null, $slug === 'README' => ']('.$href.')',
-                    // TALLKit's docs are guides and component pages (ComponentDocs::url), its own links too.
-                    (bool) (Products::get($target)['showcase'] ?? false) => ']('.($target === $product ? '' : Products::url($target)).ComponentDocs::url($slug.'.md'.$anchor).')',
-                    $target === $product => '](/docs/'.$slug.$anchor.')',
-                    default => ']('.Products::url($target).'/docs/'.$slug.$anchor.')',
+                    default => ']('.($target === $product ? '' : Products::url($target)).Products::site($target)->docUrl($slug, $anchor).')',
                 };
             },
             $markdown,

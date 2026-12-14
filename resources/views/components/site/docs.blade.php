@@ -1,18 +1,15 @@
 {{--
-    The docs frame: the menu (guides, layouts, components A-Z) on the left, the page in the middle
-    with links to the previous and next pages, and the "On this page" index on the right.
-    `product` (a key of config/products.php, the request's host's by default): TALLKit's menu
-    (Showcase), or another package's, read from its docs/README.md.
+    The docs frame: the menu on the left, the page in the middle with links to its doc on GitHub and to
+    the previous and next pages, and the "On this page" index on the right. `product` (a key of
+    config/products.php) is the request's host's by default; its menu comes from its Site.
 --}}
 @props(['title' => null, 'description' => null, 'product' => null])
 
 @php
     $product ??= \App\Support\Products::current();
-    $showcase = (bool) (\App\Support\Products::get((string) $product)['showcase'] ?? false);
-    $menu = $showcase ? \App\Packages\Tallkit\Showcase::menu() : \App\Support\ProductDocs::menu($product);
-    [$previous, $next] = $showcase
-        ? \App\Packages\Tallkit\Showcase::siblings('/'.request()->path())
-        : \App\Support\ProductDocs::siblings($product, '/'.request()->path());
+    $menu = \App\Support\Products::site($product)->menu();
+    [$previous, $next] = \App\Support\ProductDocs::siblings($product, '/'.request()->path());
+    $edit = \App\Support\ProductDocs::editUrl($product, basename(request()->path()));
 @endphp
 
 <x-site.shell :$title :$description :$product docs>
@@ -28,7 +25,7 @@
             class="w-72 p-0 [scrollbar-width:thin] lg:w-auto"
         >
             <div class="flex items-center justify-between border-b border-zinc-950/5 px-4 py-3 lg:hidden dark:border-white/10">
-                <span class="flex items-center gap-2 font-semibold text-zinc-950 dark:text-white"><x-site.logo :$product class="size-6" /> {{ \App\Support\Products::get((string) $product)['name'] ?? 'TALLKit' }}</span>
+                <span class="flex items-center gap-2 font-semibold text-zinc-950 dark:text-white"><x-site.logo :$product class="size-6" /> {{ \App\Support\Products::get($product)['name'] }}</span>
                 <tk:sidebar.toggle name="docs" icon="mdi:close" aria-label="Close menu" />
             </div>
 
@@ -46,8 +43,17 @@
         <main id="main-content" data-docs-content class="min-w-0 py-10 lg:py-12">
             {{ $slot }}
 
+            @if ($edit)
+                <p class="mt-16 text-sm">
+                    <a href="{{ $edit }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 text-zinc-500 transition hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white">
+                        <tk:icon name="mdi:pencil-outline" class="size-4" />
+                        Edit this page on GitHub
+                    </a>
+                </p>
+            @endif
+
             @if ($previous || $next)
-                <nav class="mt-20 grid gap-4 border-t border-zinc-950/5 pt-8 sm:grid-cols-2 dark:border-white/10" aria-label="Pagination">
+                <nav class="{{ $edit ? 'mt-6' : 'mt-20' }} grid gap-4 border-t border-zinc-950/5 pt-8 sm:grid-cols-2 dark:border-white/10" aria-label="Pagination">
                     @if ($previous)
                         <a href="{{ $previous['href'] }}" wire:navigate class="group grid gap-1 rounded-xl p-4 ring-1 ring-zinc-950/5 transition hover:ring-zinc-950/15 dark:ring-white/10 dark:hover:ring-white/20">
                             <span class="text-xs text-zinc-500">Previous</span>

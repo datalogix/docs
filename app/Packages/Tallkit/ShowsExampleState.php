@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Support;
+namespace App\Packages\Tallkit;
 
 use Illuminate\Support\Str;
 use ReflectionClass;

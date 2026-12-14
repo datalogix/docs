@@ -1,14 +1,17 @@
 <?php
 
 use App\Http\Controllers\GithubWebhookController;
+use App\Http\Controllers\SitemapController;
 use App\Support\Products;
 use Illuminate\Support\Facades\Route;
 
-// Each package (config/products.php) on its own domains: its `routes` (TALLKit's showcase), or its
+// Each package (config/products.php) on its own domains: its routes/packages/<package>.php, or its
 // guides (routes/docs.php). The file is loaded once per domain, with `$key` the package's key.
 foreach (Products::all() as $key => $product) {
     foreach ($product['domains'] as $domain) {
         Route::domain($domain)->group(function () use ($key, $product) {
+            Route::get('/sitemap.xml', SitemapController::class)->defaults('product', $key);
+
             require base_path($product['routes'] ?? 'routes/docs.php');
         });
     }

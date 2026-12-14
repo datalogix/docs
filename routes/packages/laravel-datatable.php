@@ -1,7 +1,7 @@
 <?php
 
 // Laravel Datatable's pages: its home (a live table and what the package does) and its guides
-// (routes/docs.php). Its `routes` in config/products.php, loaded once per domain by routes/web.php.
+// (routes/docs.php). Loaded once per domain by routes/web.php.
 
 use App\Support\ProductDocs;
 use App\Support\Products;

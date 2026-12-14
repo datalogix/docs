@@ -45,6 +45,7 @@
                 <x-dynamic-component
                     component="site.example"
                     :title="$example['title']"
+                    :id="\App\Packages\Tallkit\ComponentDocs::exampleId($example['title'])"
                     :description-html="$example['description']"
                     :source="base64_encode($example['blade'])"
                     :php="$example['php']"
