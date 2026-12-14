@@ -1,7 +1,7 @@
 {{--
     The site frame: the top bar (brand, package switcher, links, search, GitHub, theme) and the footer.
     `docs` adds the button that opens the docs menu on small screens. `product` (a key of
-    config/products.php) defaults to the package of the request's host, whose links, menu and title
+    config/products.php) defaults to the package of the page (Products::current()), whose links, menu and title
     come from its Site (App\Support\Site); no package is the page listing them all.
 --}}
 @props(['title' => null, 'description' => null, 'docs' => false, 'product' => null])
@@ -12,7 +12,9 @@
     $site = \App\Support\Products::site($product);
     $brand = $item['name'] ?? 'Datalogix';
     $tagline = $item['description'] ?? 'Documentation of the Datalogix packages for Laravel.';
-    $address = $product ? \App\Support\Products::publicUrl($product).request()->getPathInfo() : null;
+    $base = $product ? \App\Support\Products::base($product) : '';
+    // Always on its own domain, wherever the page is read.
+    $address = $product ? \App\Support\Products::publicUrl($product).(Str::chopStart(request()->getPathInfo(), $base) ?: '/') : null;
     $github = 'https://github.com/'.($item['repository'] ?? 'datalogix');
     $home = $site?->home() ?? '/';
     $links = $site?->links() ?? [];
@@ -65,13 +67,17 @@
 
                 <nav class="hidden items-center gap-1 text-sm font-medium md:flex" aria-label="Main">
                     @foreach ($links as $label => $href)
+                        @php
+                            $path = Str::chopStart($href, $base);
+                            $active = request()->is(ltrim($base.(Str::beforeLast($path, '/') ?: $path), '/').'*');
+                        @endphp
                         <a
                             href="{{ $href }}"
                             wire:navigate
                             @class([
                                 'rounded-md px-3 py-1.5 transition',
-                                'text-zinc-950 dark:text-white' => request()->is(ltrim(Str::beforeLast($href, '/') ?: $href, '/').'*'),
-                                'text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white' => ! request()->is(ltrim(Str::beforeLast($href, '/') ?: $href, '/').'*'),
+                                'text-zinc-950 dark:text-white' => $active,
+                                'text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white' => ! $active,
                             ])
                         >{{ $label }}</a>
                     @endforeach

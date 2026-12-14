@@ -4,6 +4,7 @@ namespace App\Packages\Tallkit;
 
 use App\Support\DocFiles;
 use App\Support\Markdown;
+use App\Support\Products;
 use DOMDocument;
 use DOMText;
 use Illuminate\Support\Facades\Blade;
@@ -87,15 +88,18 @@ class ComponentDocs
      */
     public static function get(string $slug): ?array
     {
-        if (array_key_exists($slug, static::$cache)) {
-            return static::$cache[$slug];
+        // Its links depend on the base of the site's paths.
+        $key = Products::base('tallkit').$slug;
+
+        if (array_key_exists($key, static::$cache)) {
+            return static::$cache[$key];
         }
 
         if (! static::exists($slug)) {
-            return static::$cache[$slug] = null;
+            return static::$cache[$key] = null;
         }
 
-        return static::$cache[$slug] = Markdown::remember('component-docs:'.$slug, static::version($slug), fn () => static::parse($slug, File::get(static::path($slug))));
+        return static::$cache[$key] = Markdown::remember('component-docs:'.$key, static::version($slug), fn () => static::parse($slug, File::get(static::path($slug))));
     }
 
     /**
@@ -545,6 +549,6 @@ class ComponentDocs
             default => $anchor,
         };
 
-        return (Showcase::isGuide($slug) ? '/docs/' : '/components/').$slug.($anchor !== '' ? '#'.$anchor : '');
+        return Products::base('tallkit').(Showcase::isGuide($slug) ? '/docs/' : '/components/').$slug.($anchor !== '' ? '#'.$anchor : '');
     }
 }

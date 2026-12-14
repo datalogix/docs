@@ -5,6 +5,7 @@ namespace App\Packages\Tallkit;
 use App\Support\DocFiles;
 use App\Support\Markdown;
 use App\Support\ProductDocs;
+use App\Support\Products;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
@@ -93,16 +94,19 @@ class Showcase
      */
     public static function components(): Collection
     {
+        // `$base` is part of what once() and the cache keep the list by: its links depend on it.
+        $base = Products::base('tallkit');
+
         // Reads every doc, so it is kept until a doc is added or removed (the folder's mtime) or the
         // docs are downloaded again (a new folder), and read once per request.
         return once(fn () => collect(Markdown::remember(
-            'showcase:components',
+            'showcase:components'.$base,
             filemtime(__FILE__).':'.DocFiles::stamp(ComponentDocs::folder()),
             fn () => static::slugs()
                 ->map(fn (string $slug) => [
                     'slug' => $slug,
                     'label' => ComponentDocs::meta($slug)['title'] ?? Str::headline($slug),
-                    'href' => '/components/'.$slug,
+                    'href' => $base.'/components/'.$slug,
                     'category' => static::category($slug),
                     'description' => ComponentDocs::meta($slug)['summary'] ?? '',
                 ])
@@ -146,11 +150,15 @@ class Showcase
      */
     public static function guideGroups(): array
     {
-        return once(function () {
+        $base = Products::base('tallkit');
+
+        return once(function () use ($base) {
+            $blaze = [...self::BLAZE, 'href' => $base.self::BLAZE['href']];
+
             if (! ComponentDocs::exists('README')) {
                 return ['Guides' => collect(self::GUIDES)
                     ->filter(fn (string $label, string $slug) => $slug === 'blaze' || ComponentDocs::exists($slug))
-                    ->map(fn (string $label, string $slug) => ['slug' => $slug, 'label' => $label, 'href' => '/docs/'.$slug])
+                    ->map(fn (string $label, string $slug) => ['slug' => $slug, 'label' => $label, 'href' => $base.'/docs/'.$slug])
                     ->values()];
             }
 
@@ -163,9 +171,9 @@ class Showcase
 
             if ($group !== false) {
                 $guides = $groups[$group];
-                $guides->splice($guides->search(fn (array $guide) => $guide['slug'] === 'configuration') + 1, 0, [self::BLAZE]);
+                $guides->splice($guides->search(fn (array $guide) => $guide['slug'] === 'configuration') + 1, 0, [$blaze]);
             } else {
-                $groups->put('Guides', ($groups->get('Guides') ?? collect())->push(self::BLAZE));
+                $groups->put('Guides', ($groups->get('Guides') ?? collect())->push($blaze));
             }
 
             return $groups->all();

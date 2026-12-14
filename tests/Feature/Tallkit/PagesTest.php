@@ -52,3 +52,22 @@ test('a guide url shows only a guide: a component goes to its page, anything els
     $this->get('/docs/button')->assertRedirect('/components/button')->assertStatus(301);
     $this->get('/docs/missing')->assertNotFound();
 });
+
+test('under /tallkit, on a host no package claims, the pages link to each other there', function () {
+    $this->seed();
+
+    foreach (['', '/components', '/docs/blaze', '/docs/installation', '/components/button', '/components/fetchable'] as $page) {
+        $html = $this->get('http://docs.test/tallkit'.$page)->assertOk()->getContent();
+
+        expect($html)->toContain('href="/tallkit/components"')
+            ->not->toContain('href="/components')
+            ->not->toContain('href="/docs/');
+    }
+
+    $this->get('http://docs.test/tallkit/docs/button')->assertRedirect('/tallkit/components/button')->assertStatus(301);
+});
+
+test('what the examples fetch answers at its fixed address on every host', function (string $host) {
+    $this->get($host.'/api/items')->assertOk()->assertJsonCount(3);
+    $this->get($host.'/reports/sales', ['referer' => $host.'/components/chartjs'])->assertOk()->assertJsonPath('type', 'bar');
+})->with(['http://tallkit.test', 'http://docs.test']);

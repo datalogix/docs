@@ -1,7 +1,7 @@
 {{--
     The docs frame: the menu on the left, the page in the middle with links to its doc on GitHub and to
     the previous and next pages, and the "On this page" index on the right. `product` (a key of
-    config/products.php) is the request's host's by default; its menu comes from its Site.
+    config/products.php) is the page's by default (Products::current()); its menu comes from its Site.
 --}}
 @props(['title' => null, 'description' => null, 'product' => null])
 
@@ -14,10 +14,10 @@
 
 <x-site.shell :$title :$description :$product docs>
     <div class="mx-auto max-w-[90rem] px-4 sm:px-6 lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-10 lg:px-8 xl:grid-cols-[15rem_minmax(0,1fr)_13rem]">
-        {{-- persist keeps the menu and its scroll across wire:navigate; it starts on the current page's link and closes as a drawer when a link is followed. --}}
+        {{-- persist keeps the menu and its scroll across wire:navigate; it starts on the current page's link and closes as a drawer when a link is followed. One per package: on a host no package claims, wire:navigate also goes from one to another. --}}
         <tk:sidebar
             name="docs"
-            persist
+            :persist="'sidebar-docs-'.$product"
             sticky
             stashable
             variant="ghost"

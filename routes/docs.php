@@ -1,8 +1,8 @@
 <?php
 
 // A package's guides, read from its docs/ (ProductDocs): the routes of a package without a
-// routes/packages/<package>.php. Loaded once per domain of the package by routes/web.php, with
-// `$key` the package's key.
+// routes/packages/<package>.php. Loaded by routes/web.php once per domain of the package and
+// once under /<package>, with `$key` the package's key.
 
 use App\Support\ProductDocs;
 use Illuminate\Support\Facades\Route;

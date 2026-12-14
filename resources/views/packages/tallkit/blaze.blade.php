@@ -1,4 +1,5 @@
 @php
+    $site = \App\Support\Products::site('tallkit');
     $data = json_decode(file_get_contents(resource_path('data/blaze-benchmark.json')), true);
     $pages = \App\Packages\Tallkit\Showcase::slugs()->flip();
 
@@ -7,7 +8,7 @@
             ...$row,
             'speedup' => round($row['blade_ms'] / $row['blaze_ms'], 2),
             'saved_ms' => round($row['blade_ms'] - $row['blaze_ms'], 3),
-            'href' => $pages->has($row['component']) ? '/components/'.$row['component'] : null,
+            'href' => $pages->has($row['component']) ? $site->href('/components/'.$row['component']) : null,
         ])
         ->sortByDesc('speedup')
         ->values();
@@ -29,7 +30,7 @@
             <p class="text-sm font-medium text-sky-600 dark:text-sky-400">Guide</p>
             <h1 class="text-4xl font-semibold tracking-tight text-zinc-950 dark:text-white">Blaze benchmark</h1>
             <div class="site-lead"><p>
-                With <a href="/docs/configuration#blaze" class="underline underline-offset-2">Blaze</a> installed, the median component renders
+                With <a href="{{ $site->href('/docs/configuration#blaze') }}" class="underline underline-offset-2">Blaze</a> installed, the median component renders
                 {{ $x($median) }} faster than on plain Blade, and the {{ $rows->count() }} examples together take {{ $ms($blazeTotal, 1) }} instead of {{ $ms($bladeTotal, 1) }}.
                 The HTML is the same in both.
             </p></div>

@@ -41,20 +41,23 @@ class ProductDocs
      */
     public static function menu(string $product): array
     {
-        return once(fn () => static::readMenu($product));
+        // `$base` is part of what once() keeps the menu by: its links depend on it.
+        $base = Products::base($product);
+
+        return once(fn () => static::readMenu($product, $base));
     }
 
     /**
      * @return array<string, Collection<int, array{slug: string, label: string, href: string, description: string}>>
      */
-    protected static function readMenu(string $product): array
+    protected static function readMenu(string $product, string $base): array
     {
         $index = static::folder($product).'/README.md';
 
         if (! File::exists($index)) {
             $pages = collect(DocFiles::all(static::folder($product)))
                 ->keys()
-                ->map(fn (string $slug) => static::page($product, $slug, static::title($product, $slug), ''))
+                ->map(fn (string $slug) => static::page($base, $slug, static::title($product, $slug), ''))
                 ->sortBy('label', SORT_NATURAL | SORT_FLAG_CASE)
                 ->values();
 
@@ -69,7 +72,7 @@ class ProductDocs
                 $group = trim($match[1]);
             } elseif (preg_match('/^- \[([^\]]+)\]\((?:[\w.-]+\/)*([\w-]+)\.md\)(?::\s*(.*))?$/', $line, $match) && static::exists($product, $match[2])) {
                 $menu[$group] ??= collect();
-                $menu[$group]->push(static::page($product, $match[2], $match[1], static::plain($match[3] ?? '')));
+                $menu[$group]->push(static::page($base, $match[2], $match[1], static::plain($match[3] ?? '')));
             }
         }
 
@@ -79,9 +82,9 @@ class ProductDocs
     /**
      * @return array{slug: string, label: string, href: string, description: string}
      */
-    protected static function page(string $product, string $slug, string $label, string $description): array
+    protected static function page(string $base, string $slug, string $label, string $description): array
     {
-        return ['slug' => $slug, 'label' => $label, 'href' => '/docs/'.$slug, 'description' => $description];
+        return ['slug' => $slug, 'label' => $label, 'href' => $base.'/docs/'.$slug, 'description' => $description];
     }
 
     /**
@@ -153,7 +156,7 @@ class ProductDocs
         $path = static::path($product, $slug);
 
         return Markdown::remember(
-            'product-guide:'.$product.':'.$slug,
+            'product-guide:'.Products::base($product).$product.':'.$slug,
             File::lastModified($path).':'.filemtime(__FILE__).':'.Markdown::version(),
             fn () => static::parse($product, $slug, File::get($path)),
         );
@@ -304,7 +307,7 @@ class ProductDocs
                 return match (true) {
                     // The index (README.md, at the root of docs/) is the menu, not a page.
                     $target === null, $slug === 'README' => ']('.$href.')',
-                    default => ']('.($target === $product ? '' : Products::url($target)).Products::site($target)->docUrl($slug, $anchor).')',
+                    default => ']('.($target === $product ? '' : Products::origin($target)).Products::site($target)->docUrl($slug, $anchor).')',
                 };
             },
             $markdown,

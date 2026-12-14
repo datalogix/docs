@@ -132,7 +132,7 @@ test('a product\'s address keeps to the kind of host of the page: its public dom
         ->and(Products::url('missing'))->toBeNull();
 });
 
-test('the product of a page is the one claiming its host, none for the page listing them all', function (string $url, ?string $product) {
+test('the product of a page is the one claiming its host or named by its path, none for the page listing them all', function (string $url, ?string $product) {
     $this->app->instance('request', Request::create($url));
 
     expect(Products::current())->toBe($product);
@@ -141,4 +141,15 @@ test('the product of a page is the one claiming its host, none for the page list
     ['https://TALLKIT.datalogix.com.br/', 'tallkit'],
     ['https://laravel-datatable.datalogix.com.br/docs/tables', 'laravel-datatable'],
     ['http://docs.test/', null],
+    ['http://docs.test/tallkit/components', 'tallkit'],
+    ['http://laravel-datatable.test/tallkit', 'laravel-datatable'],
+    ['http://docs.test/missing', null],
 ]);
+
+test('on a host no product claims, the links to docs go to each product\'s path', function () {
+    $this->app->instance('request', Request::create('http://docs.test/laravel-datatable/docs/tables'));
+
+    expect(ProductDocs::links('laravel-datatable', '[x](columns.md#types) [y](https://github.com/datalogix/tallkit/blob/main/docs/table.md)'))
+        ->toBe('[x](/laravel-datatable/docs/columns#types) [y](/tallkit/components/table)')
+        ->and(Products::url('tallkit'))->toBe('/tallkit');
+});

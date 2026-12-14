@@ -45,6 +45,22 @@ test('the search shows the menu until something is typed, then the results', fun
         ->assertDontSee('<script>zz', false);
 });
 
+test('on a host no package claims, the search keeps to the package of the page and its path', function () {
+    config(['products.laravel-datatable.docs' => $this->folder]);
+
+    $html = $this->get('http://docs.test/laravel-datatable/docs/tables')->assertOk()->getContent();
+    $snapshot = collect(Str::matchAll('/wire:snapshot="([^"]+)"/', $html))
+        ->map(fn (string $snapshot) => html_entity_decode($snapshot, ENT_QUOTES))
+        ->first(fn (string $snapshot) => json_decode($snapshot, true)['memo']['name'] === 'site-search');
+
+    // What the browser sends when something is typed: its address doesn't name the package.
+    $response = $this->withHeaders(['X-Livewire' => '1'])->postJson('http://docs.test'.parse_url(app('livewire')->getUpdateUri(), PHP_URL_PATH), [
+        'components' => [['snapshot' => $snapshot, 'updates' => ['query' => 'chunks'], 'calls' => []]],
+    ])->assertOk();
+
+    expect($response->json('components.0.effects.html'))->toContain('href="/laravel-datatable/docs/export#chunks"');
+});
+
 test('every result in a guide opens a section the guide has', function () {
     foreach (collect(DocSearch::sections('laravel-datatable'))->groupBy(fn (array $section) => Str::before($section['href'], '#')) as $page => $sections) {
         $html = $this->get('http://laravel-datatable.test'.$page)->assertOk()->getContent();

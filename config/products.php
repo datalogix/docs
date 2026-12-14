@@ -9,7 +9,8 @@ use Illuminate\Support\Str;
 | Products
 |--------------------------------------------------------------------------
 |
-| Every Datalogix package documented by this app, each on its own domains, by its name. A package that
+| Every Datalogix package documented by this app, each on its own domains, by its name, and under
+| /<package> on any host no package claims (datalogix.com.br/tallkit). A package that
 | only has guides needs the first group of options; the others are for what goes beyond them.
 |
 | Every package:
@@ -22,7 +23,7 @@ use Illuminate\Support\Str;
 |
 | - icon         Its icon (a box by default)
 | - ref          The branch or tag its docs come from (main by default)
-| - paths        The paths it had under the old shared docs domain, redirected to its own
+| - paths        Other names for its path on those hosts, redirected to /<package>
 |
 | Found by the package's name, set here only to replace it:
 |
@@ -59,8 +60,6 @@ $products = [
         'name' => 'TALLKit',
         'description' => 'Blade components for the TALL stack: Tailwind CSS, Alpine.js, Laravel and Livewire.',
         'repository' => 'datalogix/tallkit',
-
-        'paths' => ['tallkit'],
     ],
 
     'laravel-datatable' => [
@@ -69,7 +68,7 @@ $products = [
         'repository' => 'datalogix/laravel-datatable',
 
         'icon' => 'mdi:table-large',
-        'paths' => ['datatable', 'laravel-datatable'],
+        'paths' => ['datatable'],
     ],
 
 ];
