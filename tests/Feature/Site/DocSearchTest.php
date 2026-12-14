@@ -33,10 +33,12 @@ test('it finds the section holding the words, the titles first', function () {
         ->and($hrefs('  '))->toBe([]);
 });
 
-test('the search shows the menu until something is typed, then the results', function () {
+test('the search shows the menu once it is opened, until something is typed, then the results', function () {
     config(['products.tallkit.docs' => base_path('vendor/datalogix/tallkit/docs')]);
 
     Livewire::test(SiteSearch::class)
+        ->assertDontSee('/components/button', false)
+        ->call('open')
         ->assertSee('/components/button', false)
         ->set('query', 'aria-activedescendant')
         ->assertSee('/components/command#accessibility', false)

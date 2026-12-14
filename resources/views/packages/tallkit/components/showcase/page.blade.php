@@ -115,7 +115,7 @@
 
             <div class="grid gap-3 sm:grid-cols-2">
                 @foreach ($docs['related'] as $link)
-                    <a href="{{ $link['href'] }}" wire:navigate class="group grid gap-1 rounded-xl p-4 ring-1 ring-zinc-950/10 transition hover:ring-zinc-950/20 dark:ring-white/10 dark:hover:ring-white/20">
+                    <a href="{{ $link['href'] }}" wire:navigate.hover class="group grid gap-1 rounded-xl p-4 ring-1 ring-zinc-950/10 transition hover:ring-zinc-950/20 dark:ring-white/10 dark:hover:ring-white/20">
                         <span class="flex items-center justify-between font-medium text-zinc-950 dark:text-white">
                             {{ $link['label'] }}
                             <tk:icon name="mdi:arrow-right" class="size-4 text-zinc-400 transition group-hover:translate-x-0.5 rtl:rotate-180" />

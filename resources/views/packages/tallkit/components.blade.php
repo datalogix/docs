@@ -45,7 +45,7 @@
                         @foreach ($pages as $page)
                             <a
                                 href="{{ $page['href'] }}"
-                                wire:navigate
+                                wire:navigate.hover
                                 x-show="(! q || @js(Str::lower($page['label'].' '.$page['slug'].' '.$page['description'])).includes(q.toLowerCase())) && (! category || category === @js($page['category']))"
                                 class="group grid content-start gap-1.5 rounded-xl p-4 ring-1 ring-zinc-950/10 transition hover:ring-zinc-950/25 hover:shadow-sm dark:ring-white/10 dark:hover:ring-white/25"
                             >

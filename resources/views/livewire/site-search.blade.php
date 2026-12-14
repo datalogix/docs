@@ -1,12 +1,14 @@
 {{--
     The search of the top bar (App\Livewire\SiteSearch). The server finds and orders the results, so the
-    list's own filter (Fuse) is told to keep them all: `threshold` 1.
+    list's own filter (Fuse) is told to keep them all: `threshold` 1. The menu's pages come when it is first opened.
 --}}
 <div data-site-search class="site-search">
     <tk:command.modal
         shortcut="mod.k"
         :label="$typed ? 'Results' : $site?->searchLabel()"
         :fuse-options="['threshold' => 1]"
+        :no-records="$opened || $typed ? null : 'Loading…'"
+        modal:x-on:opened.once="$wire.open()"
         search:placeholder="Search the docs"
         search:maxlength="{{ \App\Support\DocSearch::MAX_LENGTH }}"
         search:wire:model.live.debounce.200ms="query"

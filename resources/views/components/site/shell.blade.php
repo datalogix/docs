@@ -34,7 +34,6 @@
         'url' => $address,
     ]"
     :google-fonts="['families' => ['Inter:wght@400;500;600;700', 'JetBrains+Mono:wght@400;500'], 'display' => 'swap']"
-    :scripts="['https://cdn.jsdelivr.net/npm/sortablejs']"
     favicon="/favicon.svg"
     theme-color="#18181b"
 >
@@ -45,7 +44,7 @@
                     <tk:sidebar.toggle name="docs" class="-ms-2 lg:hidden" aria-label="Open menu" />
                 @endif
 
-                <a href="{{ $home }}" wire:navigate class="flex items-center gap-2.5 font-semibold text-zinc-950 dark:text-white">
+                <a href="{{ $home }}" wire:navigate.hover class="flex items-center gap-2.5 font-semibold text-zinc-950 dark:text-white">
                     <x-site.logo :$product class="size-8" />
                     <span class="text-[15px] tracking-tight">{{ $brand }}</span>
                 </a>
@@ -73,7 +72,7 @@
                         @endphp
                         <a
                             href="{{ $href }}"
-                            wire:navigate
+                            wire:navigate.hover
                             @class([
                                 'rounded-md px-3 py-1.5 transition',
                                 'text-zinc-950 dark:text-white' => $active,
@@ -112,7 +111,7 @@
                     <p>© {{ date('Y') }} Datalogix. Released under the MIT License.</p>
                     <div class="flex gap-6">
                         @foreach ($links as $label => $href)
-                            <a href="{{ $href }}" wire:navigate class="hover:text-zinc-950 dark:hover:text-white">{{ $label }}</a>
+                            <a href="{{ $href }}" wire:navigate.hover class="hover:text-zinc-950 dark:hover:text-white">{{ $label }}</a>
                         @endforeach
                         <a href="{{ $github }}" class="hover:text-zinc-950 dark:hover:text-white">GitHub</a>
                     </div>

@@ -23,7 +23,7 @@
         <div class="pointer-events-none absolute inset-x-0 -top-40 -z-10 h-[36rem] bg-[radial-gradient(60%_50%_at_50%_0%,--theme(--color-sky-200/60%),transparent)] dark:bg-[radial-gradient(60%_50%_at_50%_0%,--theme(--color-sky-500/15%),transparent)]"></div>
 
         <div class="mx-auto grid max-w-5xl justify-items-center gap-8 px-4 pt-20 pb-16 text-center sm:px-6 sm:pt-28 lg:px-8">
-            <a href="{{ $site->href('/components') }}" wire:navigate class="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-sm text-zinc-600 ring-1 ring-zinc-950/10 transition hover:ring-zinc-950/20 dark:bg-white/5 dark:text-zinc-300 dark:ring-white/10">
+            <a href="{{ $site->href('/components') }}" wire:navigate.hover class="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-sm text-zinc-600 ring-1 ring-zinc-950/10 transition hover:ring-zinc-950/20 dark:bg-white/5 dark:text-zinc-300 dark:ring-white/10">
                 <span class="size-1.5 rounded-full bg-emerald-500"></span>
                 {{ $count }} components for Laravel 12 and 13, Livewire 4 and Tailwind 4
                 <tk:icon name="mdi:arrow-right" class="size-4" />
@@ -174,7 +174,7 @@
                     </div>
                     <div class="flex flex-wrap gap-x-3 gap-y-1 text-sm">
                         @foreach ($pages->take(8) as $page)
-                            <a href="{{ $page['href'] }}" wire:navigate class="text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white">{{ $page['label'] }}</a>
+                            <a href="{{ $page['href'] }}" wire:navigate.hover class="text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white">{{ $page['label'] }}</a>
                         @endforeach
                         @if ($pages->count() > 8)
                             <span class="text-zinc-400">+{{ $pages->count() - 8 }} more</span>

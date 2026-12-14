@@ -24,7 +24,7 @@
         <div class="pointer-events-none absolute inset-x-0 -top-40 -z-10 h-[36rem] bg-[radial-gradient(60%_50%_at_50%_0%,--theme(--color-sky-200/60%),transparent)] dark:bg-[radial-gradient(60%_50%_at_50%_0%,--theme(--color-sky-500/15%),transparent)]"></div>
 
         <div class="mx-auto grid max-w-5xl justify-items-center gap-8 px-4 pt-20 pb-16 text-center sm:px-6 sm:pt-28 lg:px-8">
-            <a href="{{ $site->href('/docs/introduction') }}" wire:navigate class="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-sm text-zinc-600 ring-1 ring-zinc-950/10 transition hover:ring-zinc-950/20 dark:bg-white/5 dark:text-zinc-300 dark:ring-white/10">
+            <a href="{{ $site->href('/docs/introduction') }}" wire:navigate.hover class="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-sm text-zinc-600 ring-1 ring-zinc-950/10 transition hover:ring-zinc-950/20 dark:bg-white/5 dark:text-zinc-300 dark:ring-white/10">
                 <span class="size-1.5 rounded-full bg-emerald-500"></span>
                 For Laravel 12 and 13, Livewire 4 and TALLKit
                 <tk:icon name="mdi:arrow-right" class="size-4" />
@@ -79,7 +79,7 @@
 
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach ($features as [$icon, $title, $text, $href])
-                    <a href="{{ $site->href($href) }}" wire:navigate class="grid content-start gap-3 rounded-2xl bg-white p-6 shadow-sm ring-1 ring-zinc-950/5 transition hover:ring-zinc-950/15 dark:bg-zinc-900 dark:ring-white/10 dark:hover:ring-white/20">
+                    <a href="{{ $site->href($href) }}" wire:navigate.hover class="grid content-start gap-3 rounded-2xl bg-white p-6 shadow-sm ring-1 ring-zinc-950/5 transition hover:ring-zinc-950/15 dark:bg-zinc-900 dark:ring-white/10 dark:hover:ring-white/20">
                         <span class="grid size-10 place-items-center rounded-lg bg-sky-50 text-sky-600 ring-1 ring-sky-600/10 dark:bg-sky-400/10 dark:text-sky-400 dark:ring-sky-400/20">
                             <tk:icon :name="$icon" class="size-5" />
                         </span>

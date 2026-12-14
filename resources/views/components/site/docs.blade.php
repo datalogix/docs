@@ -1,13 +1,12 @@
 {{--
     The docs frame: the menu on the left, the page in the middle with links to its doc on GitHub and to
     the previous and next pages, and the "On this page" index on the right. `product` (a key of
-    config/products.php) is the page's by default (Products::current()); its menu comes from its Site.
+    config/products.php) is the page's by default (Products::current()); its menu comes from its Site, kept as HTML (SiteMenu).
 --}}
 @props(['title' => null, 'description' => null, 'product' => null])
 
 @php
     $product ??= \App\Support\Products::current();
-    $menu = \App\Support\Products::site($product)->menu();
     [$previous, $next] = \App\Support\ProductDocs::siblings($product, '/'.request()->path());
     $edit = \App\Support\ProductDocs::editUrl($product, basename(request()->path()));
 @endphp
@@ -29,15 +28,7 @@
                 <tk:sidebar.toggle name="docs" icon="mdi:close" aria-label="Close menu" />
             </div>
 
-            <tk:nav list size="sm" label="Docs" class="px-4 py-6 lg:px-0 lg:pe-2 lg:py-8">
-                @foreach ($menu as $group => $pages)
-                    <tk:nav.group :label="$group" class="mb-6" heading:class="text-xs font-semibold text-zinc-950 dark:text-white">
-                        @foreach ($pages as $page)
-                            <tk:nav.item :href="$page['href']">{{ $page['label'] }}</tk:nav.item>
-                        @endforeach
-                    </tk:nav.group>
-                @endforeach
-            </tk:nav>
+            {!! \App\Support\SiteMenu::html($product) !!}
         </tk:sidebar>
 
         <main id="main-content" data-docs-content class="min-w-0 py-10 lg:py-12">
@@ -55,7 +46,7 @@
             @if ($previous || $next)
                 <nav class="{{ $edit ? 'mt-6' : 'mt-20' }} grid gap-4 border-t border-zinc-950/5 pt-8 sm:grid-cols-2 dark:border-white/10" aria-label="Pagination">
                     @if ($previous)
-                        <a href="{{ $previous['href'] }}" wire:navigate class="group grid gap-1 rounded-xl p-4 ring-1 ring-zinc-950/5 transition hover:ring-zinc-950/15 dark:ring-white/10 dark:hover:ring-white/20">
+                        <a href="{{ $previous['href'] }}" wire:navigate.hover class="group grid gap-1 rounded-xl p-4 ring-1 ring-zinc-950/5 transition hover:ring-zinc-950/15 dark:ring-white/10 dark:hover:ring-white/20">
                             <span class="text-xs text-zinc-500">Previous</span>
                             <span class="flex items-center gap-1 font-medium text-zinc-950 dark:text-white">
                                 <tk:icon name="mdi:arrow-left" class="size-4 transition group-hover:-translate-x-0.5 rtl:rotate-180" />
@@ -67,7 +58,7 @@
                     @endif
 
                     @if ($next)
-                        <a href="{{ $next['href'] }}" wire:navigate class="group grid justify-items-end gap-1 rounded-xl p-4 text-end ring-1 ring-zinc-950/5 transition hover:ring-zinc-950/15 dark:ring-white/10 dark:hover:ring-white/20">
+                        <a href="{{ $next['href'] }}" wire:navigate.hover class="group grid justify-items-end gap-1 rounded-xl p-4 text-end ring-1 ring-zinc-950/5 transition hover:ring-zinc-950/15 dark:ring-white/10 dark:hover:ring-white/20">
                             <span class="text-xs text-zinc-500">Next</span>
                             <span class="flex items-center gap-1 font-medium text-zinc-950 dark:text-white">
                                 {{ $next['label'] }}
