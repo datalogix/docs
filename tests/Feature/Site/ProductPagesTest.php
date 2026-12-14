@@ -74,8 +74,8 @@ test('any host no package claims lists every package, linking each to its path t
     $this->get('http://docs.test/docs/introduction')->assertNotFound();
 });
 
-test('every page can switch package, and go back to the list when its address is set', function () {
-    config(['app.hub_url' => 'http://docs.test']);
+test('every page can switch package, and go back to the list unless the app\'s address is a product\'s', function () {
+    config(['app.url' => 'http://docs.test']);
 
     $html = $this->get('http://laravel-datatable.test/docs/introduction')->assertOk()->getContent();
 
@@ -83,7 +83,7 @@ test('every page can switch package, and go back to the list when its address is
         ->toContain('href="http://tallkit.test"')
         ->toContain('href="http://docs.test"');
 
-    config(['app.hub_url' => null]);
+    config(['app.url' => 'http://tallkit.test']);
 
     expect($this->get('/docs/installation')->assertOk()->getContent())
         ->toContain('href="http://laravel-datatable.test"')
@@ -136,3 +136,12 @@ test('the other names of a product go to its path, and its path on a package dom
     ['http://tallkit.test/tallkit/docs/installation?a=1', 'http://tallkit.test/docs/installation?a=1'],
     ['http://tallkit.test/laravel-datatable', 'http://laravel-datatable.test'],
 ]);
+
+test('on a host no package claims, a page goes back to the list at its root', function () {
+    config(['app.url' => 'http://other.test']);
+
+    expect($this->get('http://docs.test/laravel-datatable/docs/introduction')->assertOk()->getContent())
+        ->toContain('All packages')
+        ->toContain('href="/"')
+        ->not->toContain('href="http://other.test"');
+});

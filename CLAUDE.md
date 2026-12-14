@@ -58,8 +58,8 @@ checked in its own repository, before a release, with the `visual-test` skill th
   it is: a new difference is a new method there, with the default of every package.
 - **Routes**: `routes/web.php` registers each package's routes under `Route::domain`: its
   `routes/packages/<package>.php`, else `routes/docs.php`, its guides. Either is loaded once per domain with `$key` the
-  package's key and `$base` what its paths start with, so its routes carry no names. `HUB_URL` makes the
-  package switcher at the top of every page link to the list.
+  package's key and `$base` what its paths start with, so its routes carry no names. The package
+  switcher links to the list (`Products::listUrl()`): `APP_URL` on a package's domain, `/` under `/<package>`.
 - **Two addresses**: on a host no package claims, `/` lists every package (`site/hub.blade.php`) and the same
   route files answer under `/<package>`, each of its `paths` redirecting 301 there; on a package's domain,
   `/<package>` goes to that package's domain (`RedirectToPackageDomain`). Every link of a site is made with

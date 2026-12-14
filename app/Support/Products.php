@@ -43,13 +43,29 @@ class Products
     }
 
     /**
-     * The product claiming the request's host, null when none does.
+     * The product claiming a host (the request's by default), null when none does.
      */
-    public static function ofHost(): ?string
+    public static function ofHost(?string $host = null): ?string
     {
-        $host = Str::lower(request()->getHost());
+        $host = Str::lower($host ?? request()->getHost());
 
         return static::all()->search(fn (array $product) => in_array($host, array_map(Str::lower(...), $product['domains'] ?? []), true)) ?: null;
+    }
+
+    /**
+     * The page that lists every product, seen from a page of one: the root of a host no product claims, else
+     * the app's own address (APP_URL). Null when that is a product's domain, which has no list.
+     */
+    public static function listUrl(): ?string
+    {
+        if (static::ofHost() === null) {
+            return '/';
+        }
+
+        $url = (string) config('app.url');
+        $host = parse_url($url, PHP_URL_HOST);
+
+        return $host && static::ofHost($host) === null ? $url : null;
     }
 
     /**

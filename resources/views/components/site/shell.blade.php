@@ -20,7 +20,7 @@
     $links = $site?->links() ?? [];
     $menu = $site?->menu() ?? [];
     $packages = \App\Support\Products::all();
-    $hub = config('app.hub_url');
+    $hub = $product ? \App\Support\Products::listUrl() : null;
     $fullTitle = $title ? $title.' · '.$brand : ($site?->title() ?? $brand);
 @endphp
 
