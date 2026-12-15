@@ -53,7 +53,7 @@ test('a guide url shows only a guide: a component goes to its page, anything els
     $this->get('/docs/missing')->assertNotFound();
 });
 
-test('under /tallkit, on a host no package claims, the pages link to each other there', function () {
+test('under /tallkit, on a host no package claims, the pages link to each other there and the switcher to each package\'s domain', function () {
     $this->seed();
 
     foreach (['', '/components', '/docs/blaze', '/docs/installation', '/components/button', '/components/fetchable'] as $page) {
@@ -61,7 +61,9 @@ test('under /tallkit, on a host no package claims, the pages link to each other 
 
         expect($html)->toContain('href="/tallkit/components"')
             ->not->toContain('href="/components')
-            ->not->toContain('href="/docs/');
+            ->not->toContain('href="/docs/')
+            ->toContain('href="http://laravel-datatable.test"')
+            ->not->toContain('href="/laravel-datatable"');
     }
 
     $this->get('http://docs.test/tallkit/docs/button')->assertRedirect('/tallkit/components/button')->assertStatus(301);

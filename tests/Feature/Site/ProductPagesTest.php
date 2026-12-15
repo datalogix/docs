@@ -63,12 +63,12 @@ test('every public domain of a product answers, and any other host is TALLKit', 
     $this->get('http://tallkit.test/docs/installation')->assertOk()->assertSee('TALLKit');
 });
 
-test('any host no package claims lists every package, linking each to its path there', function () {
+test('any host no package claims lists every package, linking each to its own domain', function () {
     $this->get('http://docs.test/')
         ->assertOk()
         ->assertSee('Datalogix packages')
-        ->assertSee('href="/tallkit"', false)
-        ->assertSee('href="/laravel-datatable"', false)
+        ->assertSee('href="http://tallkit.test"', false)
+        ->assertSee('href="http://laravel-datatable.test"', false)
         ->assertSee('composer require datalogix/laravel-datatable');
 
     $this->get('http://docs.test/docs/introduction')->assertNotFound();
@@ -79,10 +79,10 @@ test('the plugins of a package are listed under it, not among the packages', fun
 
     $this->get('http://docs.test/')
         ->assertOk()
-        ->assertSee('href="/laravel-guardian"', false)
-        ->assertSee('href="/laravel-guardian-account"', false)
+        ->assertSee('href="http://laravel-guardian.test"', false)
+        ->assertSee('href="http://laravel-guardian-account.test"', false)
         ->assertDontSee('composer require datalogix/laravel-guardian-account')
-        ->assertDontSee('href="/laravel-guardian-br"', false);
+        ->assertDontSee('href="http://laravel-guardian-br.test"', false);
 });
 
 test('a plugin answers on its own domain, its parent checked in the switcher', function () {
@@ -148,7 +148,7 @@ test('on a host no package claims, a product answers under its name and keeps it
 
     expect($html)->toContain('<title>Introduction · Laravel Datatable</title>')
         ->toContain('href="/laravel-datatable/docs/installation#package"')
-        ->toContain('href="/tallkit"')
+        ->toContain('href="http://tallkit.test"')
         ->toMatch('#rel="canonical"\s+href="https://laravel-datatable\.datalogix\.com\.br/docs/introduction"#')
         ->not->toContain('href="/docs/');
 });

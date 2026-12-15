@@ -1,4 +1,4 @@
-{{-- The page listing every package (config/products.php): shown at the root of any host no package claims, each linking to its path there. --}}
+{{-- The page listing every package (config/products.php): shown at the root of any host no package claims, each linking to its own domain. --}}
 <x-site.shell title="Packages" description="Documentation of the Datalogix packages for Laravel.">
     <div class="mx-auto max-w-5xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
         <header class="grid max-w-2xl gap-4">
@@ -12,7 +12,7 @@
                     <div class="flex items-center gap-3">
                         <x-site.logo :product="$key" class="size-10" />
                         <h2 class="text-lg font-semibold text-zinc-950 dark:text-white">
-                            <a href="{{ \App\Support\Products::url($key) }}" class="after:absolute after:inset-0">{{ $package['name'] }}</a>
+                            <a href="{{ \App\Support\Products::domainUrl($key) }}" class="after:absolute after:inset-0">{{ $package['name'] }}</a>
                         </h2>
                     </div>
 
@@ -29,7 +29,7 @@
                                 @foreach ($plugins as $plugin => $item)
                                     <li>
                                         <a
-                                            href="{{ \App\Support\Products::url($plugin) }}"
+                                            href="{{ \App\Support\Products::domainUrl($plugin) }}"
                                             title="{{ $item['description'] ?? '' }}"
                                             class="block rounded-md px-2 py-1 text-xs font-medium ring-1 ring-zinc-950/10 transition hover:text-zinc-950 hover:ring-zinc-950/25 dark:ring-white/15 dark:hover:text-white dark:hover:ring-white/30"
                                         >{{ Str::after($item['name'], $package['name'].' ') }}</a>

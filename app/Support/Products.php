@@ -110,19 +110,26 @@ class Products
 
     /**
      * What comes before the paths of a product (its Site's links, which have their base): nothing on a host
-     * no product claims. Else the domain of the same kind as the request's (a `.test` page links to the
-     * `.test` domain), its public one otherwise, with the request's scheme and port on a local one.
+     * no product claims, else its domain (domainUrl()).
      */
     public static function origin(string $key): ?string
+    {
+        $url = static::domainUrl($key);
+
+        return $url !== null && static::ofHost() === null ? '' : $url;
+    }
+
+    /**
+     * The domain of a product, whatever host the request is on: the one of the same kind as the request's
+     * (a `.test` or `.localhost` page links to that kind of domain), its public one otherwise, with the
+     * request's scheme and port on a local one.
+     */
+    public static function domainUrl(string $key): ?string
     {
         $domains = static::get($key)['domains'] ?? [];
 
         if ($domains === []) {
             return null;
-        }
-
-        if (static::ofHost() === null) {
-            return '';
         }
 
         $request = request();

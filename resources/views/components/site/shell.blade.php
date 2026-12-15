@@ -58,7 +58,7 @@
 
                     <tk:menu>
                         @foreach ($packages as $key => $package)
-                            <tk:menu.item :href="\App\Support\Products::url($key)" :icon="$key === $selected ? 'mdi:check' : null">{{ $package['name'] }}</tk:menu.item>
+                            <tk:menu.item :href="\App\Support\Products::domainUrl($key)" :icon="$key === $selected ? 'mdi:check' : null">{{ $package['name'] }}</tk:menu.item>
                         @endforeach
 
                         @if ($hub)
