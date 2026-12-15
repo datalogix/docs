@@ -24,6 +24,8 @@ use Illuminate\Support\Str;
 | - icon         Its icon (a box by default)
 | - ref          The branch or tag its docs come from (main by default)
 | - paths        Other names for its path on those hosts, redirected to /<package>
+| - plugins      Its plugins, by key, each set like a package and served like one (its parent's icon by
+|                default), but listed under it instead of among the packages
 |
 | Found by the package's name, set here only to replace it:
 |
@@ -78,86 +80,96 @@ $products = [
 
         'icon' => 'mdi:shield-lock',
         'paths' => ['guardian'],
-    ],
 
-    'laravel-guardian-account' => [
-        'name' => 'Laravel Guardian Account',
-        'description' => 'Account pages for Laravel Guardian: the account page, profile, password update and e-mail change.',
-        'repository' => 'datalogix/laravel-guardian-account',
-    ],
+        'plugins' => [
 
-    'laravel-guardian-activity' => [
-        'name' => 'Laravel Guardian Activity',
-        'description' => 'Account activity for Laravel Guardian: what happens to each account, kept and listed to its user.',
-        'repository' => 'datalogix/laravel-guardian-activity',
-    ],
+            'laravel-guardian-account' => [
+                'name' => 'Laravel Guardian Account',
+                'description' => 'Account pages for Laravel Guardian: the account page, profile, password update and e-mail change.',
+                'repository' => 'datalogix/laravel-guardian-account',
+            ],
 
-    'laravel-guardian-br' => [
-        'name' => 'Laravel Guardian BR',
-        'description' => 'Brazilian identifiers for Laravel Guardian: log in with a CPF or a CNPJ, and their validation rules.',
-        'repository' => 'datalogix/laravel-guardian-br',
-    ],
+            'laravel-guardian-activity' => [
+                'name' => 'Laravel Guardian Activity',
+                'description' => 'Account activity for Laravel Guardian: what happens to each account, kept and listed to its user.',
+                'repository' => 'datalogix/laravel-guardian-activity',
+            ],
 
-    'laravel-guardian-devices' => [
-        'name' => 'Laravel Guardian Devices',
-        'description' => 'Known devices for Laravel Guardian: the browsers each user logged in from, and the logins from a new one.',
-        'repository' => 'datalogix/laravel-guardian-devices',
-    ],
+            'laravel-guardian-br' => [
+                'name' => 'Laravel Guardian BR',
+                'description' => 'Brazilian identifiers for Laravel Guardian: log in with a CPF or a CNPJ, and their validation rules.',
+                'repository' => 'datalogix/laravel-guardian-br',
+            ],
 
-    'laravel-guardian-email-login' => [
-        'name' => 'Laravel Guardian E-mail Login',
-        'description' => 'Logging in by e-mail for Laravel Guardian: users log in with a link or a code sent by e-mail, instead of the password.',
-        'repository' => 'datalogix/laravel-guardian-email-login',
-    ],
+            'laravel-guardian-devices' => [
+                'name' => 'Laravel Guardian Devices',
+                'description' => 'Known devices for Laravel Guardian: the browsers each user logged in from, and the logins from a new one.',
+                'repository' => 'datalogix/laravel-guardian-devices',
+            ],
 
-    'laravel-guardian-invitations' => [
-        'name' => 'Laravel Guardian Invitations',
-        'description' => 'Invitations for Laravel Guardian: accounts made by the application, like an admin does, whose users choose the password from a link sent by e-mail.',
-        'repository' => 'datalogix/laravel-guardian-invitations',
-    ],
+            'laravel-guardian-email-login' => [
+                'name' => 'Laravel Guardian E-mail Login',
+                'description' => 'Logging in by e-mail for Laravel Guardian: users log in with a link or a code sent by e-mail, instead of the password.',
+                'repository' => 'datalogix/laravel-guardian-email-login',
+            ],
 
-    'laravel-guardian-notifications' => [
-        'name' => 'Laravel Guardian Notifications',
-        'description' => 'Notifications for Laravel Guardian: the security events, sent to the user by e-mail or another way.',
-        'repository' => 'datalogix/laravel-guardian-notifications',
-    ],
+            'laravel-guardian-invitations' => [
+                'name' => 'Laravel Guardian Invitations',
+                'description' => 'Invitations for Laravel Guardian: accounts made by the application, like an admin does, whose users choose the password from a link sent by e-mail.',
+                'repository' => 'datalogix/laravel-guardian-invitations',
+            ],
 
-    'laravel-guardian-oauth' => [
-        'name' => 'Laravel Guardian OAuth',
-        'description' => 'Social login for Laravel Guardian: log in and register with any Laravel Socialite provider, and a page to link or unlink them.',
-        'repository' => 'datalogix/laravel-guardian-oauth',
-    ],
+            'laravel-guardian-notifications' => [
+                'name' => 'Laravel Guardian Notifications',
+                'description' => 'Notifications for Laravel Guardian: the security events, sent to the user by e-mail or another way.',
+                'repository' => 'datalogix/laravel-guardian-notifications',
+            ],
 
-    'laravel-guardian-passkeys' => [
-        'name' => 'Laravel Guardian Passkeys',
-        'description' => 'Passkeys for Laravel Guardian: users log in with the fingerprint, the face or the PIN of their device, or with a security key, instead of the password.',
-        'repository' => 'datalogix/laravel-guardian-passkeys',
-    ],
+            'laravel-guardian-oauth' => [
+                'name' => 'Laravel Guardian OAuth',
+                'description' => 'Social login for Laravel Guardian: log in and register with any Laravel Socialite provider, and a page to link or unlink them.',
+                'repository' => 'datalogix/laravel-guardian-oauth',
+            ],
 
-    'laravel-guardian-password-policy' => [
-        'name' => 'Laravel Guardian Password Policy',
-        'description' => 'Password policy for Laravel Guardian: forced password changes, expiring passwords, password history and breached password checks.',
-        'repository' => 'datalogix/laravel-guardian-password-policy',
-    ],
+            'laravel-guardian-passkeys' => [
+                'name' => 'Laravel Guardian Passkeys',
+                'description' => 'Passkeys for Laravel Guardian: users log in with the fingerprint, the face or the PIN of their device, or with a security key, instead of the password.',
+                'repository' => 'datalogix/laravel-guardian-passkeys',
+            ],
 
-    'laravel-guardian-privacy' => [
-        'name' => 'Laravel Guardian Privacy',
-        'description' => 'Privacy pages for Laravel Guardian: the data export, the account deletion, the inactive accounts and the acceptance of your terms, for the LGPD and the GDPR.',
-        'repository' => 'datalogix/laravel-guardian-privacy',
-    ],
+            'laravel-guardian-password-policy' => [
+                'name' => 'Laravel Guardian Password Policy',
+                'description' => 'Password policy for Laravel Guardian: forced password changes, expiring passwords, password history and breached password checks.',
+                'repository' => 'datalogix/laravel-guardian-password-policy',
+            ],
 
-    'laravel-guardian-sessions' => [
-        'name' => 'Laravel Guardian Sessions',
-        'description' => 'Active sessions for Laravel Guardian: where users are logged in, and logging the other sessions out.',
-        'repository' => 'datalogix/laravel-guardian-sessions',
-    ],
+            'laravel-guardian-privacy' => [
+                'name' => 'Laravel Guardian Privacy',
+                'description' => 'Privacy pages for Laravel Guardian: the data export, the account deletion, the inactive accounts and the acceptance of your terms, for the LGPD and the GDPR.',
+                'repository' => 'datalogix/laravel-guardian-privacy',
+            ],
 
-    'laravel-guardian-two-factor' => [
-        'name' => 'Laravel Guardian Two-Factor',
-        'description' => 'A second factor for Laravel Guardian: authenticator app, e-mail or SMS codes, recovery codes and trusted devices.',
-        'repository' => 'datalogix/laravel-guardian-two-factor',
+            'laravel-guardian-sessions' => [
+                'name' => 'Laravel Guardian Sessions',
+                'description' => 'Active sessions for Laravel Guardian: where users are logged in, and logging the other sessions out.',
+                'repository' => 'datalogix/laravel-guardian-sessions',
+            ],
+
+            'laravel-guardian-two-factor' => [
+                'name' => 'Laravel Guardian Two-Factor',
+                'description' => 'A second factor for Laravel Guardian: authenticator app, e-mail or SMS codes, recovery codes and trusted devices.',
+                'repository' => 'datalogix/laravel-guardian-two-factor',
+            ],
+
+        ],
     ],
 
 ];
 
-return collect($products)->map(fn (array $product, string $package) => [...$found($package), ...$product])->all();
+// Each plugin becomes a package of its own, right after its parent, which keeps the list of their keys.
+return collect($products)->flatMap(fn (array $product, string $package) => [
+    $package => [...$found($package), ...$product, 'plugins' => array_keys($product['plugins'] ?? [])],
+    ...collect($product['plugins'] ?? [])->map(fn (array $plugin, string $key) => [
+        ...$found($key), 'icon' => $product['icon'] ?? null, ...$plugin, 'parent' => $package, 'plugins' => [],
+    ]),
+])->all();

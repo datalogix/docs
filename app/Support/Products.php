@@ -32,6 +32,26 @@ class Products
     }
 
     /**
+     * The products listed as packages: every one but the plugins, which are listed under their parent.
+     *
+     * @return Collection<string, array<string, mixed>>
+     */
+    public static function packages(): Collection
+    {
+        return static::all()->reject(fn (array $product) => isset($product['parent']));
+    }
+
+    /**
+     * The plugins of a product, in the order of the config.
+     *
+     * @return Collection<string, array<string, mixed>>
+     */
+    public static function plugins(string $key): Collection
+    {
+        return collect(static::get($key)['plugins'] ?? [])->mapWithKeys(fn (string $plugin) => [$plugin => static::get($plugin)])->filter();
+    }
+
+    /**
      * The product of the page: the one of the request's host or, on a host no product claims, of its path
      * (`/tallkit/docs/installation`). Null on the page that lists them all.
      */

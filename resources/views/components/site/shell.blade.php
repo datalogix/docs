@@ -19,7 +19,9 @@
     $home = $site?->home() ?? '/';
     $links = $site?->links() ?? [];
     $menu = $site?->menu() ?? [];
-    $packages = \App\Support\Products::all();
+    $packages = \App\Support\Products::packages();
+    // A plugin's page checks its parent in the switcher, where plugins are not listed.
+    $selected = $item['parent'] ?? $product;
     $hub = $product ? \App\Support\Products::listUrl() : null;
     $fullTitle = $title ? $title.' · '.$brand : ($site?->title() ?? $brand);
 @endphp
@@ -54,7 +56,7 @@
 
                     <tk:menu>
                         @foreach ($packages as $key => $package)
-                            <tk:menu.item :href="\App\Support\Products::url($key)" :icon="$key === $product ? 'mdi:check' : null">{{ $package['name'] }}</tk:menu.item>
+                            <tk:menu.item :href="\App\Support\Products::url($key)" :icon="$key === $selected ? 'mdi:check' : null">{{ $package['name'] }}</tk:menu.item>
                         @endforeach
 
                         @if ($hub)

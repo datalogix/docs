@@ -74,6 +74,30 @@ test('any host no package claims lists every package, linking each to its path t
     $this->get('http://docs.test/docs/introduction')->assertNotFound();
 });
 
+test('the plugins of a package are listed under it, not among the packages', function () {
+    config(['products.laravel-guardian.plugins' => ['laravel-guardian-account']]);
+
+    $this->get('http://docs.test/')
+        ->assertOk()
+        ->assertSee('href="/laravel-guardian"', false)
+        ->assertSee('href="/laravel-guardian-account"', false)
+        ->assertDontSee('composer require datalogix/laravel-guardian-account')
+        ->assertDontSee('href="/laravel-guardian-br"', false);
+});
+
+test('a plugin answers on its own domain, its parent checked in the switcher', function () {
+    config([
+        'products.laravel-guardian-account.docs' => $this->folder,
+        'products.laravel-guardian.icon' => 'mdi:shield-lock',
+    ]);
+
+    $html = $this->get('http://laravel-guardian-account.test/docs/introduction')->assertOk()->getContent();
+
+    expect($html)->toContain('<title>Introduction · Laravel Guardian Account</title>')
+        ->toContain('href="http://laravel-guardian.test"')
+        ->not->toContain('href="http://laravel-guardian-br.test"');
+});
+
 test('every page can switch package, and go back to the list unless the app\'s address is a product\'s', function () {
     config(['app.url' => 'http://docs.test']);
 

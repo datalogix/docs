@@ -7,7 +7,7 @@
         </header>
 
         <ul class="mt-12 grid gap-4 sm:grid-cols-2">
-            @foreach (\App\Support\Products::all() as $key => $package)
+            @foreach (\App\Support\Products::packages() as $key => $package)
                 <li class="relative grid content-start gap-4 rounded-2xl p-6 ring-1 ring-zinc-950/5 transition hover:ring-zinc-950/15 dark:ring-white/10 dark:hover:ring-white/20">
                     <div class="flex items-center gap-3">
                         <x-site.logo :product="$key" class="size-10" />
@@ -21,6 +21,23 @@
                     @endif
 
                     <code class="justify-self-start rounded-md bg-zinc-950/5 px-2 py-1 font-mono text-xs dark:bg-white/10">composer require {{ $package['repository'] }}</code>
+
+                    @if (($plugins = \App\Support\Products::plugins($key))->isNotEmpty())
+                        <div class="relative grid gap-2 border-t border-zinc-950/5 pt-4 dark:border-white/10">
+                            <h3 class="text-xs font-medium tracking-wide text-zinc-500 uppercase dark:text-zinc-400">Plugins</h3>
+                            <ul class="flex flex-wrap gap-2" aria-label="{{ $package['name'] }} plugins">
+                                @foreach ($plugins as $plugin => $item)
+                                    <li>
+                                        <a
+                                            href="{{ \App\Support\Products::url($plugin) }}"
+                                            title="{{ $item['description'] ?? '' }}"
+                                            class="block rounded-md px-2 py-1 text-xs font-medium ring-1 ring-zinc-950/10 transition hover:text-zinc-950 hover:ring-zinc-950/25 dark:ring-white/15 dark:hover:text-white dark:hover:ring-white/30"
+                                        >{{ Str::after($item['name'], $package['name'].' ') }}</a>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
                 </li>
             @endforeach
         </ul>
