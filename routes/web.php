@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\GithubWebhookController;
 use App\Http\Controllers\SitemapController;
+use App\Http\Middleware\CachePage;
 use App\Http\Middleware\RedirectToPackageDomain;
 use App\Support\Products;
 use Illuminate\Support\Facades\Route;
@@ -13,7 +14,7 @@ $base = '';
 
 foreach (Products::all() as $key => $product) {
     foreach ($product['domains'] as $domain) {
-        Route::domain($domain)->group(function () use ($key, $product, $base) {
+        Route::domain($domain)->middleware(CachePage::class)->group(function () use ($key, $product, $base) {
             Route::get('/sitemap.xml', SitemapController::class)->defaults('product', $key);
 
             require base_path($product['routes'] ?? 'routes/docs.php');
@@ -25,12 +26,12 @@ foreach (Products::all() as $key => $product) {
 Route::post('/webhooks/github', GithubWebhookController::class);
 
 // Any other host: the page that lists every package, each under its name (/tallkit/components/badge).
-Route::view('/', 'site.hub');
+Route::view('/', 'site.hub')->middleware(CachePage::class);
 
 foreach (Products::all() as $key => $product) {
     $base = '/'.$key;
 
-    Route::prefix($key)->middleware(RedirectToPackageDomain::class)->group(function () use ($key, $product, $base) {
+    Route::prefix($key)->middleware([RedirectToPackageDomain::class, CachePage::class])->group(function () use ($key, $product, $base) {
         require base_path($product['routes'] ?? 'routes/docs.php');
     });
 

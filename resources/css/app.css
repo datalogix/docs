@@ -38,6 +38,23 @@
     @apply font-medium text-zinc-950 underline decoration-zinc-950/20 underline-offset-4 transition hover:decoration-zinc-950 dark:text-white dark:decoration-white/30 dark:hover:decoration-white;
 }
 
+/* Docs menu (site/menu.blade.php): as tk:nav.item, small size */
+.site-nav {
+    @apply flex flex-col gap-1.5 text-xs font-medium text-zinc-700 dark:text-white/80;
+}
+
+.site-nav-heading {
+    @apply mb-0.5 p-2.5 text-xs leading-4 font-semibold text-zinc-950 dark:text-white;
+}
+
+.site-nav-link {
+    @apply mb-0.5 flex w-full items-center rounded p-2.5 leading-none [overflow-wrap:anywhere] hover:bg-zinc-800/5 hover:text-zinc-800 dark:hover:bg-white/5 dark:hover:text-white;
+}
+
+.site-nav-link[data-current] {
+    @apply bg-zinc-800/5 text-zinc-800 dark:bg-white/10 dark:text-white;
+}
+
 /* Reference tables */
 .site-table th {
     @apply border-b border-zinc-950/10 bg-zinc-50 px-4 py-2.5 text-xs font-semibold text-zinc-950 dark:border-white/10 dark:bg-white/[0.03] dark:text-white;

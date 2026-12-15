@@ -96,6 +96,14 @@ class Site
     }
 
     /**
+     * Whether its pages are kept whole (PageCache): not when their examples show data that visitors change.
+     */
+    public function cachesPages(): bool
+    {
+        return true;
+    }
+
+    /**
      * The Blade component of its logo, or null for its `icon` on the site's square.
      */
     public function logo(): ?string
