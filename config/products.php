@@ -105,7 +105,7 @@ $products = [
     ],
 
     'laravel-guardian-email-login' => [
-        'name' => 'Laravel Guardian Email Login',
+        'name' => 'Laravel Guardian E-mail Login',
         'description' => 'Logging in by e-mail for Laravel Guardian: users log in with a link or a code sent by e-mail, instead of the password.',
         'repository' => 'datalogix/laravel-guardian-email-login',
     ],
@@ -118,7 +118,7 @@ $products = [
 
     'laravel-guardian-notifications' => [
         'name' => 'Laravel Guardian Notifications',
-        'description' => 'Notifications for Laravel Guardian: the security events, sent by e-mail or another way.',
+        'description' => 'Notifications for Laravel Guardian: the security events, sent to the user by e-mail or another way.',
         'repository' => 'datalogix/laravel-guardian-notifications',
     ],
 
@@ -136,7 +136,7 @@ $products = [
 
     'laravel-guardian-password-policy' => [
         'name' => 'Laravel Guardian Password Policy',
-        'description' => 'Password policy for Laravel Guardian: forced password changes, password history and breached password checks.',
+        'description' => 'Password policy for Laravel Guardian: forced password changes, expiring passwords, password history and breached password checks.',
         'repository' => 'datalogix/laravel-guardian-password-policy',
     ],
 
@@ -154,7 +154,7 @@ $products = [
 
     'laravel-guardian-two-factor' => [
         'name' => 'Laravel Guardian Two-Factor',
-        'description' => 'Two-factor authentication for Laravel Guardian: authenticator app, e-mail or SMS codes, recovery codes and trusted devices.',
+        'description' => 'A second factor for Laravel Guardian: authenticator app, e-mail or SMS codes, recovery codes and trusted devices.',
         'repository' => 'datalogix/laravel-guardian-two-factor',
     ],
 
