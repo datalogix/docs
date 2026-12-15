@@ -86,10 +86,7 @@ test('the plugins of a package are listed under it, not among the packages', fun
 });
 
 test('a plugin answers on its own domain, its parent checked in the switcher', function () {
-    config([
-        'products.laravel-guardian-account.docs' => $this->folder,
-        'products.laravel-guardian.icon' => 'mdi:shield-lock',
-    ]);
+    config(['products.laravel-guardian-account.docs' => $this->folder]);
 
     $html = $this->get('http://laravel-guardian-account.test/docs/introduction')->assertOk()->getContent();
 
@@ -97,6 +94,18 @@ test('a plugin answers on its own domain, its parent checked in the switcher', f
         ->toContain('href="http://laravel-guardian.test"')
         ->not->toContain('href="http://laravel-guardian-br.test"');
 });
+
+test('a plugin links to its parent in the top bar, as a page of another site', function (string $url, string $parent) {
+    config(['products.laravel-guardian-account.docs' => $this->folder]);
+
+    $html = $this->get($url)->assertOk()->getContent();
+
+    // Not navigated in place nor active, though /laravel-guardian starts /laravel-guardian-account.
+    expect($html)->toMatch('#<a\s+href="'.preg_quote($parent, '#').'"\s+class="rounded-md px-3 py-1\.5 transition text-zinc-500[^"]*"\s*>Laravel Guardian</a>#');
+})->with([
+    'its domain' => ['http://laravel-guardian-account.test/docs/introduction', 'http://laravel-guardian.test'],
+    'its path' => ['http://docs.test/laravel-guardian-account/docs/introduction', '/laravel-guardian'],
+]);
 
 test('every page can switch package, and go back to the list unless the app\'s address is a product\'s', function () {
     config(['app.url' => 'http://docs.test']);

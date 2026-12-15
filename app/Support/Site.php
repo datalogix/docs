@@ -86,13 +86,15 @@ class Site
     }
 
     /**
-     * The links of the top bar, by label.
+     * The links of the top bar, by label: a plugin's end with its parent's site.
      *
      * @return array<string, string>
      */
     public function links(): array
     {
-        return ['Docs' => $this->firstGuide()];
+        $parent = Products::get((string) ($this->product['parent'] ?? ''));
+
+        return ['Docs' => $this->firstGuide(), ...($parent ? [$parent['name'] => (string) Products::url($parent['key'])] : [])];
     }
 
     /**

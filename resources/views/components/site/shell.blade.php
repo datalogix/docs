@@ -18,6 +18,8 @@
     $github = 'https://github.com/'.($item['repository'] ?? 'datalogix');
     $home = $site?->home() ?? '/';
     $links = $site?->links() ?? [];
+    // Whether a link is to this site (navigated in place, active by its path), not to another package's.
+    $own = fn (string $href) => $base === '' ? str_starts_with($href, '/') && ! str_starts_with($href, '//') : $href === $base || str_starts_with($href, $base.'/');
     $menu = $site?->menu() ?? [];
     $packages = \App\Support\Products::packages();
     // A plugin's page checks its parent in the switcher, where plugins are not listed.
@@ -70,11 +72,11 @@
                     @foreach ($links as $label => $href)
                         @php
                             $path = Str::chopStart($href, $base);
-                            $active = request()->is(ltrim($base.(Str::beforeLast($path, '/') ?: $path), '/').'*');
+                            $active = $own($href) && request()->is(ltrim($base.(Str::beforeLast($path, '/') ?: $path), '/').'*');
                         @endphp
                         <a
                             href="{{ $href }}"
-                            wire:navigate.hover
+                            @if ($own($href)) wire:navigate.hover @endif
                             @class([
                                 'rounded-md px-3 py-1.5 transition',
                                 'text-zinc-950 dark:text-white' => $active,
@@ -113,7 +115,7 @@
                     <p>© {{ date('Y') }} Datalogix. Released under the MIT License.</p>
                     <div class="flex gap-6">
                         @foreach ($links as $label => $href)
-                            <a href="{{ $href }}" wire:navigate.hover class="hover:text-zinc-950 dark:hover:text-white">{{ $label }}</a>
+                            <a href="{{ $href }}" @if ($own($href)) wire:navigate.hover @endif class="hover:text-zinc-950 dark:hover:text-white">{{ $label }}</a>
                         @endforeach
                         <a href="{{ $github }}" class="hover:text-zinc-950 dark:hover:text-white">GitHub</a>
                     </div>
