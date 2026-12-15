@@ -24,8 +24,9 @@ use Illuminate\Support\Str;
 | - icon         Its icon (a box by default)
 | - ref          The branch or tag its docs come from (main by default)
 | - paths        Other names for its path on those hosts, redirected to /<package>
-| - plugins      Its plugins, by key, each set like a package and served like one (its parent's icon by
-|                default), but listed under it instead of among the packages
+| - plugins      Its plugins, by key, each set like a package (its parent's icon by default), but listed
+|                under it instead of among the packages and served on its site, at /plugin/<name>: the key
+|                without the parent's (laravel-guardian.datalogix.com.br/plugin/account)
 |
 | Found by the package's name, set here only to replace it:
 |
@@ -166,10 +167,16 @@ $products = [
 
 ];
 
-// Each plugin becomes a package of its own, right after its parent, which keeps the list of their keys.
-return collect($products)->flatMap(fn (array $product, string $package) => [
-    $package => [...$found($package), ...$product, 'plugins' => array_keys($product['plugins'] ?? [])],
-    ...collect($product['plugins'] ?? [])->map(fn (array $plugin, string $key) => [
-        ...$found($key), 'icon' => $product['icon'] ?? null, ...$plugin, 'parent' => $package, 'plugins' => [],
-    ]),
-])->all();
+// Each plugin becomes a product of its own, right after its parent, which keeps the list of their keys, and
+// on its parent's domains.
+return collect($products)->flatMap(function (array $product, string $package) use ($found) {
+    $parent = [...$found($package), ...$product, 'plugins' => array_keys($product['plugins'] ?? [])];
+
+    return [
+        $package => $parent,
+        ...collect($product['plugins'] ?? [])->map(fn (array $plugin, string $key) => [
+            ...$found($key), 'icon' => $product['icon'] ?? null, ...$plugin,
+            'domains' => $parent['domains'], 'parent' => $package, 'plugins' => [],
+        ]),
+    ];
+})->all();

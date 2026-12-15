@@ -7,13 +7,14 @@ use App\Support\Products;
 use Illuminate\Http\Response;
 
 /**
- * The sitemap of a package: every page of its site, on its public domain.
+ * The sitemap of a package: every page of its site, its plugins' included, on its public domain.
  */
 class SitemapController extends Controller
 {
     public function __invoke(string $product): Response
     {
-        $urls = ProductDocs::paths($product)
+        $urls = collect([$product, ...Products::plugins($product)->keys()])
+            ->flatMap(fn (string $key) => ProductDocs::paths($key))
             ->map(fn (string $path) => '<url><loc>'.e(Products::publicUrl($product).$path).'</loc></url>')
             ->implode("\n");
 

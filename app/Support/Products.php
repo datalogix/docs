@@ -52,24 +52,50 @@ class Products
     }
 
     /**
-     * The product of the page: the one of the request's host or, on a host no product claims, of its path
-     * (`/tallkit/docs/installation`). Null on the page that lists them all.
+     * Where a plugin is on its parent's site (`/plugin/account` for laravel-guardian-account), empty for a
+     * package.
      */
-    public static function current(): ?string
+    public static function path(string $key): string
     {
-        $segment = (string) request()->segment(1);
+        $parent = static::get($key)['parent'] ?? null;
 
-        return static::ofHost() ?? (static::get($segment) === null ? null : $segment);
+        return $parent === null ? '' : '/plugin/'.Str::after($key, $parent.'-');
     }
 
     /**
-     * The product claiming a host (the request's by default), null when none does.
+     * The product of the page: the package of the request's host or, on a host no package claims, of its
+     * path (`/tallkit/docs/installation`), or the plugin of that package the page is under
+     * (`/plugin/account`). Null on the page that lists them all.
+     */
+    public static function current(): ?string
+    {
+        $request = request();
+        $package = static::ofHost();
+        $offset = 1;
+
+        if ($package === null) {
+            $package = (string) $request->segment(1);
+            $offset = 2;
+
+            if (! static::packages()->has($package)) {
+                return null;
+            }
+        }
+
+        $path = '/'.$request->segment($offset).'/'.$request->segment($offset + 1);
+
+        return static::plugins($package)->keys()->first(fn (string $plugin) => static::path($plugin) === $path) ?? $package;
+    }
+
+    /**
+     * The package claiming a host (the request's by default), null when none does. Its plugins are on its
+     * domains too, under their path.
      */
     public static function ofHost(?string $host = null): ?string
     {
         $host = Str::lower($host ?? request()->getHost());
 
-        return static::all()->search(fn (array $product) => in_array($host, array_map(Str::lower(...), $product['domains'] ?? []), true)) ?: null;
+        return static::packages()->search(fn (array $product) => in_array($host, array_map(Str::lower(...), $product['domains'] ?? []), true)) ?: null;
     }
 
     /**
@@ -90,11 +116,11 @@ class Products
 
     /**
      * What the paths of a product start with: nothing on its own domain, `/<product>` on a host no product
-     * claims, where they all live side by side.
+     * claims, where they all live side by side. A plugin's add its path to its parent's.
      */
     public static function base(string $key): string
     {
-        return static::ofHost() === null ? '/'.$key : '';
+        return (static::ofHost() === null ? '/'.(static::get($key)['parent'] ?? $key) : '').static::path($key);
     }
 
     /**
@@ -110,21 +136,31 @@ class Products
 
     /**
      * What comes before the paths of a product (its Site's links, which have their base): nothing on a host
-     * no product claims, else its domain (domainUrl()).
+     * no product claims, else its domain (domain()).
      */
     public static function origin(string $key): ?string
     {
-        $url = static::domainUrl($key);
+        $domain = static::domain($key);
 
-        return $url !== null && static::ofHost() === null ? '' : $url;
+        return $domain !== null && static::ofHost() === null ? '' : $domain;
     }
 
     /**
-     * The domain of a product, whatever host the request is on: the one of the same kind as the request's
-     * (a `.test` or `.localhost` page links to that kind of domain), its public one otherwise, with the
-     * request's scheme and port on a local one.
+     * The address of a product on its domain, whatever host the request is on: a plugin's under its parent's
+     * (`https://laravel-guardian.datalogix.com.br/plugin/account`).
      */
     public static function domainUrl(string $key): ?string
+    {
+        $domain = static::domain($key);
+
+        return $domain === null ? null : $domain.static::path($key);
+    }
+
+    /**
+     * The domain of a product of the same kind as the request's (a `.test` or `.localhost` page links to
+     * that kind of domain), its public one otherwise, with the request's scheme and port on a local one.
+     */
+    protected static function domain(string $key): ?string
     {
         $domains = static::get($key)['domains'] ?? [];
 
@@ -158,7 +194,7 @@ class Products
     {
         $domain = static::get($key)['domains'][0] ?? null;
 
-        return $domain === null ? null : 'https://'.$domain;
+        return $domain === null ? null : 'https://'.$domain.static::path($key);
     }
 
     /**

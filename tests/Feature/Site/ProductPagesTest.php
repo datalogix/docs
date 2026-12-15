@@ -80,31 +80,43 @@ test('the plugins of a package are listed under it, not among the packages', fun
     $this->get('http://docs.test/')
         ->assertOk()
         ->assertSee('href="http://laravel-guardian.test"', false)
-        ->assertSee('href="http://laravel-guardian-account.test"', false)
+        ->assertSee('href="http://laravel-guardian.test/plugin/account"', false)
         ->assertDontSee('composer require datalogix/laravel-guardian-account')
-        ->assertDontSee('href="http://laravel-guardian-br.test"', false);
+        ->assertDontSee('href="http://laravel-guardian.test/plugin/br"', false);
 });
 
-test('a plugin answers on its own domain, its parent checked in the switcher', function () {
+test('a plugin answers on its parent\'s site under /plugin/<name>, its parent checked in the switcher', function (string $url, string $docs, string $canonical) {
     config(['products.laravel-guardian-account.docs' => $this->folder]);
 
-    $html = $this->get('http://laravel-guardian-account.test/docs/introduction')->assertOk()->getContent();
+    $html = $this->get($url)->assertOk()->getContent();
 
     expect($html)->toContain('<title>Introduction · Laravel Guardian Account</title>')
+        ->toContain('href="'.$docs.'/installation#package"')
+        ->toMatch('#rel="canonical"\s+href="'.preg_quote($canonical, '#').'"#')
         ->toContain('href="http://laravel-guardian.test"')
-        ->not->toContain('href="http://laravel-guardian-br.test"');
-});
+        ->not->toContain('href="http://laravel-guardian.test/plugin/br"');
+})->with([
+    'its parent\'s domain' => ['http://laravel-guardian.test/plugin/account/docs/introduction', '/plugin/account/docs', 'https://laravel-guardian.datalogix.com.br/plugin/account/docs/introduction'],
+    'its parent\'s path' => ['http://docs.test/laravel-guardian/plugin/account/docs/introduction', '/laravel-guardian/plugin/account/docs', 'https://laravel-guardian.datalogix.com.br/plugin/account/docs/introduction'],
+]);
+
+test('a plugin has no address of its own', function (string $url) {
+    $this->get($url)->assertNotFound();
+})->with([
+    'http://laravel-guardian-account.test/docs/introduction',
+    'http://docs.test/laravel-guardian-account/docs/introduction',
+]);
 
 test('a plugin links to its parent in the top bar, as a page of another site', function (string $url, string $parent) {
     config(['products.laravel-guardian-account.docs' => $this->folder]);
 
     $html = $this->get($url)->assertOk()->getContent();
 
-    // Not navigated in place nor active, though /laravel-guardian starts /laravel-guardian-account.
+    // Not navigated in place nor active, though the plugin's path starts with its parent's.
     expect($html)->toMatch('#<a\s+href="'.preg_quote($parent, '#').'"\s+class="rounded-md px-3 py-1\.5 transition text-zinc-500[^"]*"\s*>Laravel Guardian</a>#');
 })->with([
-    'its domain' => ['http://laravel-guardian-account.test/docs/introduction', 'http://laravel-guardian.test'],
-    'its path' => ['http://docs.test/laravel-guardian-account/docs/introduction', '/laravel-guardian'],
+    'its parent\'s domain' => ['http://laravel-guardian.test/plugin/account/docs/introduction', 'http://laravel-guardian.test'],
+    'its parent\'s path' => ['http://docs.test/laravel-guardian/plugin/account/docs/introduction', '/laravel-guardian'],
 ]);
 
 test('every page can switch package, and go back to the list unless the app\'s address is a product\'s', function () {
@@ -139,6 +151,16 @@ test('the sitemap lists the pages of the product on its public domain', function
         ->assertDontSee('tallkit');
 });
 
+test('the sitemap of a package lists the pages of its plugins too', function () {
+    config(['products.laravel-guardian.plugins' => ['laravel-guardian-account'], 'products.laravel-guardian-account.docs' => $this->folder]);
+
+    $this->get('http://laravel-guardian.test/sitemap.xml')
+        ->assertOk()
+        ->assertSee('<loc>https://laravel-guardian.datalogix.com.br/plugin/account/docs/installation</loc>', false);
+
+    $this->get('http://laravel-guardian.test/plugin/account/sitemap.xml')->assertNotFound();
+});
+
 test('on a host no package claims, a product answers under its name and keeps its links there', function () {
     $this->get('http://docs.test/laravel-datatable')->assertOk()->assertSee('href="/laravel-datatable/docs/column-types"', false);
     $this->get('http://docs.test/laravel-datatable/docs')->assertRedirect('/laravel-datatable/docs/introduction');
@@ -168,6 +190,8 @@ test('the other names of a product go to its path, and its path on a package dom
     ['http://docs.test/datatable/docs/installation?a=1', 'http://docs.test/laravel-datatable/docs/installation?a=1'],
     ['http://tallkit.test/tallkit/docs/installation?a=1', 'http://tallkit.test/docs/installation?a=1'],
     ['http://tallkit.test/laravel-datatable', 'http://laravel-datatable.test'],
+    ['http://docs.test/guardian/plugin/account', 'http://docs.test/laravel-guardian/plugin/account'],
+    ['http://laravel-guardian.test/laravel-guardian/plugin/account/docs/introduction', 'http://laravel-guardian.test/plugin/account/docs/introduction'],
 ]);
 
 test('on a host no package claims, a page goes back to the list at its root', function () {

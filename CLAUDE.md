@@ -52,6 +52,10 @@ checked in its own repository, before a release, with the `visual-test` skill th
   `<package>.datalogix.com.br` (the public one, first), `<package>.localhost` (`composer dev`, port 8000)
   and `<package>.test` (`herd link <package>`); a `domains` list
   in its entry replaces them all.
+- **Plugins**: a package's `plugins` are set like packages but have no address of their own: each is on
+  its parent's site, at `/plugin/<name>` (its key without the parent's: `laravel-guardian-account` is
+  `laravel-guardian.datalogix.com.br/plugin/account`, `Products::path()`), listed under its parent and in
+  its sitemap.
 - **Site** (`App\Support\Site`, from `Products::site()`): what a package's site is made of (menu, logo, top
   links, home, search labels, the page and anchors of a doc), by default its guides. A package that differs
   extends it in its folder and replaces only those methods. Shared code asks the site, never which package

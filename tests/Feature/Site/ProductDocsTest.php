@@ -144,6 +144,10 @@ test('the product of a page is the one claiming its host or named by its path, n
     ['http://docs.test/tallkit/components', 'tallkit'],
     ['http://laravel-datatable.test/tallkit', 'laravel-datatable'],
     ['http://docs.test/missing', null],
+    ['http://laravel-guardian.test/plugin/account/docs/introduction', 'laravel-guardian-account'],
+    ['http://docs.test/laravel-guardian/plugin/account', 'laravel-guardian-account'],
+    ['http://laravel-guardian.test/plugin/missing', 'laravel-guardian'],
+    ['http://docs.test/laravel-guardian-account', null],
 ]);
 
 test('on a host no product claims, the links to docs go to each product\'s path', function () {
