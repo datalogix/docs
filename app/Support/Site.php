@@ -114,6 +114,24 @@ class Site
     }
 
     /**
+     * The address of its favicon: by default its `icon` on the site's square, like its logo.
+     */
+    public function favicon(): string
+    {
+        return static::iconFavicon($this->product['icon'] ?? 'mdi:package-variant-closed');
+    }
+
+    /**
+     * An icon on the site's square, as a favicon written in the page (a data: URL), so it works on every host.
+     */
+    public static function iconFavicon(string $icon): string
+    {
+        $svg = (string) view('site.favicon', ['icon' => $icon])->render();
+
+        return 'data:image/svg+xml,'.rawurlencode(trim(preg_replace('/>\s+</', '><', $svg)));
+    }
+
+    /**
      * What the search lists before anything is typed.
      */
     public function searchLabel(): string

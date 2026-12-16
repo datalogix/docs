@@ -38,7 +38,7 @@
         'url' => $address,
     ]"
     :google-fonts="['families' => ['Inter:wght@400;500;600;700', 'JetBrains+Mono:wght@400;500'], 'display' => 'swap']"
-    favicon="/favicon.svg"
+    :favicon="$site?->favicon() ?? \App\Support\Site::iconFavicon('mdi:package-variant-closed')"
     theme-color="#18181b"
 >
     <div class="flex min-h-dvh flex-col bg-white text-zinc-700 antialiased dark:bg-zinc-950 dark:text-zinc-300">

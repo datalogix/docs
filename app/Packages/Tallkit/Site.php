@@ -45,6 +45,11 @@ class Site extends BaseSite
         return 'showcase.logo';
     }
 
+    public function favicon(): string
+    {
+        return '/favicon.svg';
+    }
+
     public function searchLabel(): string
     {
         return 'Components and guides';
