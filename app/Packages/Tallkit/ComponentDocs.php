@@ -25,6 +25,13 @@ class ComponentDocs
     protected const KNOWN_VARIABLES = ['loop', 'errors'];
 
     /**
+     * The config an example with a tk:cookie-banner renders with: it renders nothing without a gtag
+     * or GTM id. Only while that example renders, never for the site's own <tk:html>, which would
+     * load Google with it.
+     */
+    protected const COOKIE_BANNER_CONFIG = ['services.google.gtag' => 'G-EXAMPLE'];
+
+    /**
      * Sections whose table moves into the reference of each tag; the prose around it stays.
      */
     protected const TAG_TABLES = ['Slots' => 'slots', 'Events' => 'events', 'Customization' => 'prefixes'];
@@ -292,8 +299,8 @@ class ComponentDocs
      */
     public static function previewClass(string $html): string
     {
-        // The transform also keeps a `fixed` element (a page shell, tk:fab) inside the box.
-        if (preg_match('/\bmin-h-(?:screen|dvh)\b|<tk:(?:layout|fab)\b|data-tallkit-fab\b/', $html)) {
+        // The transform also keeps a `fixed` element (a page shell, tk:fab, tk:cookie-banner) inside the box.
+        if (preg_match('/\bmin-h-(?:screen|dvh)\b|<tk:(?:layout|fab|cookie-banner)\b|data-tallkit-(?:fab|cookie-banner)\b/', $html)) {
             return 'relative block h-80 overflow-y-auto rounded-lg border border-zinc-200 dark:border-white/10 [transform:translateZ(0)] [&_.min-h-dvh]:min-h-full';
         }
 
@@ -324,12 +331,19 @@ class ComponentDocs
      */
     public static function render(string $blade): ?string
     {
+        $config = str_contains($blade, '<tk:cookie-banner') ? self::COOKIE_BANNER_CONFIG : [];
+        $previous = array_combine(array_keys($config), array_map(config(...), array_keys($config)));
+
         try {
+            config($config);
+
             return Blade::render($blade);
         } catch (Throwable $e) {
             report($e);
 
             return null;
+        } finally {
+            config($previous);
         }
     }
 

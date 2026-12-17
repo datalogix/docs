@@ -41,6 +41,22 @@
     :favicon="$site?->favicon() ?? \App\Support\Site::iconFavicon('mdi:package-variant-closed')"
     theme-color="#18181b"
 >
+    <x-slot:head>
+        {{-- The site uses no Google: the cookie choice a tk:cookie-banner example stored is dropped on every page, so its banners show again. --}}
+        <script>
+            (() => {
+                const clear = () => {
+                    try {
+                        localStorage.removeItem('tallkit.consent')
+                    } catch {}
+                }
+
+                clear()
+                document.addEventListener('livewire:navigating', clear)
+            })()
+        </script>
+    </x-slot:head>
+
     <div class="flex min-h-dvh flex-col bg-white text-zinc-700 antialiased dark:bg-zinc-950 dark:text-zinc-300">
         <header class="sticky top-0 z-40 border-b border-zinc-950/5 bg-white/85 backdrop-blur-lg dark:border-white/10 dark:bg-zinc-950/80">
             <div class="mx-auto flex h-16 max-w-[90rem] items-center gap-3 px-4 sm:gap-6 sm:px-6 lg:px-8">

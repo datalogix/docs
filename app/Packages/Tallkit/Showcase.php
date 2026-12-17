@@ -37,8 +37,8 @@ class Showcase
             'progress', 'skeleton', 'timeline', 'kanban', 'item', 'flag', 'carousel', 'calendar', 'full-calendar',
         ],
         'Charts' => ['chart', 'apexcharts', 'chartjs', 'echarts', 'frappe-charts', 'google'],
-        'Feedback' => ['alert', 'toast', 'notification', 'modal', 'popover', 'loading', 'empty', 'loadable', 'fetchable'],
-        'Navigation' => ['nav', 'breadcrumb', 'pagination', 'tab', 'stepper', 'sidebar', 'toc'],
+        'Feedback' => ['alert', 'toast', 'notification', 'modal', 'popover', 'loading', 'empty', 'loadable', 'fetchable', 'cookie-banner'],
+        'Navigation' => ['nav', 'breadcrumb', 'pagination', 'tab', 'stepper', 'sidebar', 'toc', 'switcher'],
         'Layout' => [
             'layout', 'page', 'header', 'main', 'aside', 'footer', 'container', 'section', 'content', 'heading',
             'text', 'separator', 'spacer', 'element', 'brand', 'appearance', 'transition',
