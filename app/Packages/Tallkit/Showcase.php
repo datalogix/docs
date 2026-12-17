@@ -24,7 +24,7 @@ class Showcase
      * Categories, used as filters on the components index.
      */
     protected const CATEGORIES = [
-        'Actions' => ['button', 'link', 'copyable', 'submit', 'dropdown', 'menu', 'context', 'command', 'danger-zone'],
+        'Actions' => ['button', 'fab', 'link', 'copyable', 'submit', 'dropdown', 'menu', 'context', 'command', 'danger-zone'],
         'Forms' => [
             'form', 'field', 'fieldset', 'label', 'legend', 'error', 'input', 'textarea', 'password', 'money',
             'credit-card', 'otp', 'select', 'combobox', 'autocomplete', 'listbox', 'checkbox', 'radio', 'switch',
