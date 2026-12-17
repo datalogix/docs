@@ -571,16 +571,16 @@
         },
         {
             "name": "datalogix/tallkit",
-            "version": "v1.2.1",
+            "version": "v1.3.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/datalogix/tallkit.git",
-                "reference": "29c70b6767f77eebd8474a3077bfda4f236446e8"
+                "reference": "1dd6547c1c109976dbad3254558e11532bf1f8a3"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/datalogix/tallkit/zipball/29c70b6767f77eebd8474a3077bfda4f236446e8",
-                "reference": "29c70b6767f77eebd8474a3077bfda4f236446e8",
+                "url": "https://api.github.com/repos/datalogix/tallkit/zipball/1dd6547c1c109976dbad3254558e11532bf1f8a3",
+                "reference": "1dd6547c1c109976dbad3254558e11532bf1f8a3",
                 "shasum": ""
             },
             "require": {
@@ -649,10 +649,10 @@
             ],
             "support": {
                 "issues": "https://github.com/datalogix/tallkit/issues",
-                "source": "https://github.com/datalogix/tallkit/tree/v1.2.1"
+                "source": "https://github.com/datalogix/tallkit/tree/v1.3.0"
             },
-            "time": "2026-12-15T12:58:16+00:00",
-            "published-time": "2026-12-15T13:00:52+00:00"
+            "time": "2026-12-17T18:44:59+00:00",
+            "published-time": "2026-12-17T18:48:09+00:00"
         },
         {
             "name": "dflydev/dot-access-data",
