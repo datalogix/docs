@@ -292,7 +292,8 @@ class ComponentDocs
      */
     public static function previewClass(string $html): string
     {
-        if (preg_match('/\bmin-h-(?:screen|dvh)\b|<tk:layout\b/', $html)) {
+        // The transform also keeps a `fixed` element (a page shell, tk:fab) inside the box.
+        if (preg_match('/\bmin-h-(?:screen|dvh)\b|<tk:(?:layout|fab)\b|data-tallkit-fab\b/', $html)) {
             return 'relative block h-80 overflow-y-auto rounded-lg border border-zinc-200 dark:border-white/10 [transform:translateZ(0)] [&_.min-h-dvh]:min-h-full';
         }
 
