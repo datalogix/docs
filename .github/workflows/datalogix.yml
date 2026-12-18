@@ -21,7 +21,7 @@ permissions:
 
 jobs:
   pipeline:
-    uses: datalogix/workflows/.github/workflows/project.yml@v2
+    uses: datalogix/workflows/.github/workflows/project.yml@v3
     secrets: inherit
     with:
       # The PHP the site runs on (composer.json allows ^8.4, so the newest would be taken otherwise).
