@@ -10,20 +10,20 @@
     "license": "MIT",
     "require": {
         "php": "^8.4",
-        "datalogix/laravel-datatable": "^1.0",
+        "datalogix/laravel-datatable": "^1.2",
         "datalogix/laravel-utils": "^6.1",
-        "datalogix/tallkit": "^1.2",
+        "datalogix/tallkit": "^1.3",
         "itsgoingd/clockwork": "^5.3",
-        "laravel/framework": "^12.59",
-        "laravel/tinker": "^3.0",
-        "league/csv": "^9.27",
-        "livewire/livewire": "^4.3"
+        "laravel/framework": "^12.77",
+        "laravel/tinker": "^3.2",
+        "league/csv": "^9.31",
+        "livewire/livewire": "^4.4"
     },
     "require-dev": {
         "fakerphp/faker": "^1.24",
-        "laravel/pail": "^1.2",
-        "laravel/pint": "^1.29",
-        "laravel/sail": "^1.59",
+        "laravel/pail": "^1.3",
+        "laravel/pint": "^1.33",
+        "laravel/sail": "^1.72",
         "mockery/mockery": "^1.6",
         "nunomaduro/collision": "^8.9",
         "pestphp/pest": "^4.7"
