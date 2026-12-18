@@ -33,4 +33,4 @@ jobs:
       incidents: false
       # The docs of the other products first (php artisan docs:pull: Laravel Datatable's, from GitHub), so
       # tests/Feature/LaravelDatatable/DocsExamplesTest runs every live example of them instead of skipping.
-      test-command: php artisan docs:pull && composer test
+      test-command: php artisan docs:pull --soft && composer test
